@@ -12,6 +12,22 @@ command = "npx"
 args = ["@playwright/mcp@latest"]
 startup_timeout_sec = 30
 tool_timeout_sec = 120
+default_tools_approval_mode = "prompt"
+
+[mcp_servers.chrome_devtools]
+command = "npx"
+args = ["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+default_tools_approval_mode = "prompt"
+
+# Read-only Supabase tools. Add a project_ref only for a user-approved project.
+[mcp_servers.supabase]
+url = "https://mcp.supabase.com/mcp?read_only=true"
+scopes = ["organizations:read", "projects:read", "database:read"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+default_tools_approval_mode = "prompt"
 
 # Optional GitHub MCP server. Uncomment only after GITHUB_PAT_TOKEN is supplied
 # through the local environment or a secret manager. Never put the token here.
