@@ -1,0 +1,1011 @@
+import { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Bell,
+  CalendarDays,
+  CarFront,
+  Check,
+  ChevronRight,
+  Clock3,
+  CreditCard,
+  Gift,
+  House,
+  MapPin,
+  Menu,
+  Minus,
+  Plus,
+  Receipt,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+  UserRound,
+  Utensils,
+  Wallet,
+  X,
+} from 'lucide-react';
+
+type Tab = 'home' | 'book' | 'track' | 'rewards' | 'account';
+type PackageId = 'express' | 'standard' | 'full' | 'premium';
+
+const packages: {
+  id: PackageId;
+  name: string;
+  description: string;
+  duration: string;
+  price: number;
+  tag?: string;
+}[] = [
+  {
+    id: 'express',
+    name: 'Express Exterior',
+    description: 'A quick refresh for the outside of your vehicle.',
+    duration: '20–25 min',
+    price: 60,
+  },
+  {
+    id: 'standard',
+    name: 'Standard Wash',
+    description: 'Exterior wash, wheels and a clean finish.',
+    duration: '30–35 min',
+    price: 90,
+    tag: 'POPULAR',
+  },
+  {
+    id: 'full',
+    name: 'Full Valet',
+    description: 'A thorough interior and exterior clean.',
+    duration: '45–60 min',
+    price: 180,
+  },
+  {
+    id: 'premium',
+    name: 'Premium Detail',
+    description: 'Extra attention for a showroom-ready finish.',
+    duration: '60–90 min',
+    price: 280,
+  },
+];
+
+const money = (amount: number) =>
+  new Intl.NumberFormat('en-ZA', {
+    style: 'currency',
+    currency: 'ZAR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+
+function App() {
+  const [tab, setTab] = useState<Tab>('home');
+  const [selectedPackage, setSelectedPackage] = useState<PackageId>('standard');
+  const [vehicle, setVehicle] = useState('');
+  const [registration, setRegistration] = useState('');
+  const [date, setDate] = useState('Today');
+  const [time, setTime] = useState('10:30');
+  const [refreshment, setRefreshment] = useState(false);
+  const [booking, setBooking] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [activeReward, setActiveReward] = useState(false);
+
+  const currentPackage = packages.find(item => item.id === selectedPackage)!;
+  const total = currentPackage.price + (refreshment ? 35 : 0);
+  const stamps = confirmed ? 4 : 3;
+
+  const navItems: { id: Tab; label: string; icon: typeof House }[] = [
+    { id: 'home', label: 'Home', icon: House },
+    { id: 'book', label: 'Book a wash', icon: CalendarDays },
+    { id: 'track', label: 'Track wash', icon: CarFront },
+    { id: 'rewards', label: 'Rewards', icon: Gift },
+    { id: 'account', label: 'My account', icon: UserRound },
+  ];
+
+  const bookingRef = useMemo(() => 'CZ-' + String(4821), []);
+
+  function showNotice(message: string) {
+    setNotice(message);
+    window.setTimeout(() => setNotice(''), 3200);
+  }
+
+  function confirmBooking() {
+    if (!vehicle.trim() || !registration.trim()) {
+      showNotice('Add your vehicle name and registration to continue.');
+      return;
+    }
+    setBooking(true);
+    setConfirmed(true);
+    setBooking(false);
+    setTab('track');
+    showNotice('Demo booking confirmed. No payment was processed.');
+  }
+
+  function openTab(next: Tab) {
+    setTab(next);
+    setMobileMenu(false);
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
+        <div className="brand-lockup">
+          <div className="brand-mark">CZ</div>
+          <div>
+            <div className="brand-name">CHILL ZONE</div>
+            <div className="brand-caption">CAR WASH & MORE</div>
+          </div>
+          <button
+            className="icon-button close-menu"
+            onClick={() => setMobileMenu(false)}
+            aria-label="Close menu"
+          >
+            <X size={19} />
+          </button>
+        </div>
+        <div className="sidebar-label">YOUR SPACE</div>
+        <nav className="side-nav">
+          {navItems.map(item => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                className={`nav-item ${tab === item.id ? 'active' : ''}`}
+                onClick={() => openTab(item.id)}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+                {item.id === 'track' && confirmed && (
+                  <span className="nav-dot" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="help-card">
+            <div className="help-icon">
+              <ShieldCheck size={18} />
+            </div>
+            <strong>Need a hand?</strong>
+            <p>We're here to help with your visit.</p>
+            <button
+              onClick={() =>
+                showNotice(
+                  'Demo: support contact details will be added before launch.'
+                )
+              }
+            >
+              Get support <ArrowRight size={14} />
+            </button>
+          </div>
+          <div className="powered">
+            A digital experience by <strong>ACC</strong>
+          </div>
+        </div>
+      </aside>
+
+      {mobileMenu && (
+        <button
+          className="mobile-scrim"
+          aria-label="Close navigation"
+          onClick={() => setMobileMenu(false)}
+        />
+      )}
+
+      <main className="main-area">
+        <header className="topbar">
+          <button
+            className="icon-button mobile-menu-button"
+            onClick={() => setMobileMenu(true)}
+            aria-label="Open menu"
+          >
+            <Menu size={21} />
+          </button>
+          <div className="breadcrumb">
+            MY CHILL ZONE <span>/</span>{' '}
+            <strong>
+              {navItems.find(item => item.id === tab)?.label.toUpperCase()}
+            </strong>
+          </div>
+          <div className="top-actions">
+            <button
+              className="location-pill"
+              onClick={() => showNotice('Chill Zone · Ga-Rankuwa, Gauteng')}
+            >
+              <MapPin size={15} /> Ga-Rankuwa
+            </button>
+            <button
+              className="icon-button notification-button"
+              onClick={() => showNotice('You’re all caught up.')}
+              aria-label="Notifications"
+            >
+              <Bell size={18} />
+              <i />
+            </button>
+            <button
+              className="avatar"
+              onClick={() => openTab('account')}
+              aria-label="Open account"
+            >
+              T
+            </button>
+          </div>
+        </header>
+
+        <div className="content-wrap">
+          {tab === 'home' && (
+            <section className="page-content">
+              <div className="welcome-row">
+                <div>
+                  <div className="eyebrow">YOUR CAR. OUR CARE.</div>
+                  <h1>
+                    Good day, <em>there.</em>
+                  </h1>
+                  <p className="subheading">
+                    A little care goes a long way. What can we do for your ride?
+                  </p>
+                </div>
+                <div className="weather-chip">
+                  <Sparkles size={16} /> Make today a clean start
+                </div>
+              </div>
+
+              <div className="hero-card">
+                <div className="hero-copy">
+                  <span className="hero-kicker">THE CHILL ZONE EXPERIENCE</span>
+                  <h2>
+                    Come in dusty.
+                    <br />
+                    <em>Leave feeling fresh.</em>
+                  </h2>
+                  <p>
+                    Book your wash, skip the guesswork and earn rewards every
+                    time you visit.
+                  </p>
+                  <button
+                    className="button button-light"
+                    onClick={() => openTab('book')}
+                  >
+                    Book your wash <ArrowRight size={17} />
+                  </button>
+                </div>
+                <div className="hero-art" aria-hidden="true">
+                  <div className="sun-orbit orbit-one" />
+                  <div className="sun-orbit orbit-two" />
+                  <div className="hero-sun" />
+                  <div className="hero-car">
+                    <div className="car-window" />
+                    <div className="car-wheel wheel-one" />
+                    <div className="car-wheel wheel-two" />
+                  </div>
+                  <div className="hero-spark spark-one">✳</div>
+                  <div className="hero-spark spark-two">✦</div>
+                </div>
+                <div className="hero-index">
+                  01 <span>—</span> A BETTER WAY TO WASH
+                </div>
+              </div>
+
+              <div className="section-heading">
+                <div>
+                  <div className="eyebrow">PLAN YOUR VISIT</div>
+                  <h2>At a glance</h2>
+                </div>
+                <button className="text-link" onClick={() => openTab('track')}>
+                  View your wash <ArrowRight size={15} />
+                </button>
+              </div>
+              <div className="overview-grid">
+                <div className="info-card queue-card">
+                  <div className="card-topline">
+                    <span className="card-icon aqua">
+                      <Clock3 size={18} />
+                    </span>
+                    <span className="live-label">
+                      <i /> LIVE ESTIMATE
+                    </span>
+                  </div>
+                  <div className="metric">
+                    ~20 <small>min</small>
+                  </div>
+                  <p>Estimated wait right now</p>
+                  <div className="queue-footer">
+                    <span>2 bays available</span>
+                    <span className="status-good">Moderate traffic</span>
+                  </div>
+                </div>
+                <div className="info-card reward-summary">
+                  <div className="card-topline">
+                    <span className="card-icon peach">
+                      <Gift size={18} />
+                    </span>
+                    <button
+                      className="mini-arrow"
+                      onClick={() => openTab('rewards')}
+                    >
+                      <ArrowRight size={17} />
+                    </button>
+                  </div>
+                  <div className="metric">
+                    3 <small>/ 5 stamps</small>
+                  </div>
+                  <p>Two more washes to your free wash</p>
+                  <div className="stamp-track">
+                    {[1, 2, 3, 4, 5].map(n => (
+                      <span key={n} className={n <= stamps ? 'filled' : ''}>
+                        {n <= stamps ? <Check size={13} /> : n}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="info-card visit-summary">
+                  <div className="card-topline">
+                    <span className="card-icon navy">
+                      <CarFront size={18} />
+                    </span>
+                    <span className="muted-overline">YOUR LAST VISIT</span>
+                  </div>
+                  <strong className="visit-title">Standard Wash</strong>
+                  <p>18 November 2026 · Toyota Corolla</p>
+                  <button
+                    className="text-link"
+                    onClick={() => {
+                      setSelectedPackage('standard');
+                      openTab('book');
+                    }}
+                  >
+                    Book again <ArrowRight size={14} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="section-heading services-heading">
+                <div>
+                  <div className="eyebrow">
+                    A LITTLE SOMETHING FOR EVERY RIDE
+                  </div>
+                  <h2>Find your fresh</h2>
+                </div>
+                <button className="text-link" onClick={() => openTab('book')}>
+                  All services <ArrowRight size={15} />
+                </button>
+              </div>
+              <div className="service-grid">
+                <button
+                  className="service-tile service-express"
+                  onClick={() => {
+                    setSelectedPackage('express');
+                    openTab('book');
+                  }}
+                >
+                  <span className="service-number">01 / QUICK REFRESH</span>
+                  <div className="service-illustration">
+                    <CarFront size={43} />
+                    <span>✦</span>
+                  </div>
+                  <strong>Express Exterior</strong>
+                  <span className="service-meta">
+                    20–25 min <b>·</b> From R60
+                  </span>
+                  <span className="service-arrow">
+                    <ArrowRight size={17} />
+                  </span>
+                </button>
+                <button
+                  className="service-tile service-standard"
+                  onClick={() => {
+                    setSelectedPackage('standard');
+                    openTab('book');
+                  }}
+                >
+                  <span className="service-number">
+                    02 / EVERYDAY FAVOURITE
+                  </span>
+                  <div className="service-illustration">
+                    <Sparkles size={40} />
+                    <span>✳</span>
+                  </div>
+                  <strong>Standard Wash</strong>
+                  <span className="service-meta">
+                    30–35 min <b>·</b> From R90
+                  </span>
+                  <span className="service-arrow">
+                    <ArrowRight size={17} />
+                  </span>
+                </button>
+                <button
+                  className="service-tile service-full"
+                  onClick={() => {
+                    setSelectedPackage('full');
+                    openTab('book');
+                  }}
+                >
+                  <span className="service-number">
+                    03 / THE FULL TREATMENT
+                  </span>
+                  <div className="service-illustration">
+                    <CarFront size={43} />
+                    <span>✦</span>
+                  </div>
+                  <strong>Full Valet</strong>
+                  <span className="service-meta">
+                    45–60 min <b>·</b> From R180
+                  </span>
+                  <span className="service-arrow">
+                    <ArrowRight size={17} />
+                  </span>
+                </button>
+              </div>
+            </section>
+          )}
+
+          {tab === 'book' && (
+            <section className="page-content narrow-content">
+              <div className="eyebrow">MAKE IT A CLEAN DAY</div>
+              <h1>
+                Book your <em>wash.</em>
+              </h1>
+              <p className="subheading">
+                Choose your service and a preferred arrival time. It only takes
+                a moment.
+              </p>
+              {confirmed && (
+                <div className="inline-success">
+                  <Check size={17} /> You have a demo booking on your account.
+                  You can create another below.
+                </div>
+              )}
+              <div className="booking-layout">
+                <div className="booking-main">
+                  <div className="form-section">
+                    <div className="form-heading">
+                      <span>01</span>
+                      <div>
+                        <h3>Choose your wash</h3>
+                        <p>Pick the care your car needs today.</p>
+                      </div>
+                    </div>
+                    <div className="package-list">
+                      {packages.map(item => (
+                        <button
+                          key={item.id}
+                          className={`package-option ${selectedPackage === item.id ? 'selected' : ''}`}
+                          onClick={() => setSelectedPackage(item.id)}
+                        >
+                          <span className="package-radio">
+                            {selectedPackage === item.id && <i />}
+                          </span>
+                          <span className="package-info">
+                            <strong>
+                              {item.name}{' '}
+                              {item.tag && (
+                                <b className="popular-tag">{item.tag}</b>
+                              )}
+                            </strong>
+                            <small>{item.description}</small>
+                            <small className="duration">
+                              <Clock3 size={12} /> {item.duration}
+                            </small>
+                          </span>
+                          <strong className="package-price">
+                            {money(item.price)}
+                          </strong>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="form-section">
+                    <div className="form-heading">
+                      <span>02</span>
+                      <div>
+                        <h3>Your vehicle</h3>
+                        <p>So we know which ride to look after.</p>
+                      </div>
+                    </div>
+                    <div className="field-grid">
+                      <label>
+                        Vehicle name or model
+                        <input
+                          value={vehicle}
+                          onChange={e => setVehicle(e.target.value)}
+                          placeholder="e.g. Toyota Corolla"
+                        />
+                      </label>
+                      <label>
+                        Registration number
+                        <input
+                          value={registration}
+                          onChange={e =>
+                            setRegistration(e.target.value.toUpperCase())
+                          }
+                          placeholder="e.g. GP 123 456"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <div className="form-section">
+                    <div className="form-heading">
+                      <span>03</span>
+                      <div>
+                        <h3>When works for you?</h3>
+                        <p>Select your preferred arrival window.</p>
+                      </div>
+                    </div>
+                    <div className="field-grid">
+                      <label>
+                        Visit day
+                        <select
+                          value={date}
+                          onChange={e => setDate(e.target.value)}
+                        >
+                          <option>Today</option>
+                          <option>Tomorrow</option>
+                          <option>Friday</option>
+                          <option>Saturday</option>
+                        </select>
+                      </label>
+                      <label>
+                        Arrival time
+                        <select
+                          value={time}
+                          onChange={e => setTime(e.target.value)}
+                        >
+                          {[
+                            '09:00',
+                            '09:30',
+                            '10:00',
+                            '10:30',
+                            '11:00',
+                            '11:30',
+                            '12:00',
+                            '13:00',
+                            '14:00',
+                            '15:00',
+                          ].map(t => (
+                            <option key={t}>{t}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    <div className="field-note">
+                      <Clock3 size={15} /> Arrival times are preferred windows,
+                      not guaranteed bay start times.
+                    </div>
+                  </div>
+                  <div className="form-section">
+                    <div className="form-heading">
+                      <span>04</span>
+                      <div>
+                        <h3>Make the wait better</h3>
+                        <p>Something to enjoy while we care for your car.</p>
+                      </div>
+                    </div>
+                    <button
+                      className={`addon-option ${refreshment ? 'selected' : ''}`}
+                      onClick={() => setRefreshment(!refreshment)}
+                    >
+                      <span className="addon-icon">
+                        <Utensils size={21} />
+                      </span>
+                      <span className="addon-copy">
+                        <strong>Refreshment combo</strong>
+                        <small>A little bite and a cool drink.</small>
+                      </span>
+                      <strong>+R35</strong>
+                      <span className="addon-check">
+                        {refreshment ? <Check size={15} /> : <Plus size={15} />}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+                <aside className="booking-summary">
+                  <div className="eyebrow">YOUR VISIT</div>
+                  <h3>Booking summary</h3>
+                  <div className="summary-service">
+                    <div className="summary-icon">
+                      <CarFront size={23} />
+                    </div>
+                    <div>
+                      <strong>{currentPackage.name}</strong>
+                      <small>{currentPackage.duration}</small>
+                    </div>
+                  </div>
+                  <div className="summary-line">
+                    <span>Wash package</span>
+                    <strong>{money(currentPackage.price)}</strong>
+                  </div>
+                  {refreshment && (
+                    <div className="summary-line">
+                      <span>Refreshment combo</span>
+                      <strong>R35</strong>
+                    </div>
+                  )}
+                  <div className="summary-total">
+                    <span>Estimated total</span>
+                    <strong>{money(total)}</strong>
+                  </div>
+                  <button
+                    className="button button-primary full-button"
+                    onClick={confirmBooking}
+                  >
+                    Confirm demo booking <ArrowRight size={16} />
+                  </button>
+                  <div className="demo-note">
+                    <ShieldCheck size={15} /> Frontend preview only. No payment
+                    will be taken.
+                  </div>
+                  <div className="summary-location">
+                    <MapPin size={15} /> Chill Zone · Ga-Rankuwa
+                  </div>
+                </aside>
+              </div>
+            </section>
+          )}
+
+          {tab === 'track' && (
+            <section className="page-content narrow-content">
+              <div className="eyebrow">YOUR VISIT, WITHOUT THE GUESSWORK</div>
+              <h1>
+                Follow your <em>wash.</em>
+              </h1>
+              <p className="subheading">
+                A little visibility makes waiting easier.
+              </p>
+              <div className="tracking-card">
+                <div className="tracking-top">
+                  <div>
+                    <span className="eyebrow">BOOKING REFERENCE</span>
+                    <h2>{confirmed ? bookingRef : 'CZ-4821'}</h2>
+                  </div>
+                  <span className="demo-status">
+                    <i /> DEMO STATUS
+                  </span>
+                </div>
+                <div className="tracking-vehicle">
+                  <div className="vehicle-badge">
+                    <CarFront size={30} />
+                  </div>
+                  <div>
+                    <strong>{confirmed ? vehicle : 'Toyota Corolla'}</strong>
+                    <small>
+                      {confirmed ? registration : 'GP 123 456'} ·{' '}
+                      {confirmed ? currentPackage.name : 'Standard Wash'}
+                    </small>
+                  </div>
+                  <span className="vehicle-date">
+                    {confirmed ? date : '18 Nov 2026'}
+                  </span>
+                </div>
+                <div className="journey">
+                  <div className="journey-step done">
+                    <span>
+                      <Check size={15} />
+                    </span>
+                    <div>
+                      <strong>Booking received</strong>
+                      <small>Your visit is on our list.</small>
+                    </div>
+                    <time>09:45</time>
+                  </div>
+                  <div className="journey-step done">
+                    <span>
+                      <Check size={15} />
+                    </span>
+                    <div>
+                      <strong>Arrived at Chill Zone</strong>
+                      <small>Check-in completed.</small>
+                    </div>
+                    <time>10:02</time>
+                  </div>
+                  <div className={`journey-step ${confirmed ? 'current' : ''}`}>
+                    <span>{confirmed ? <i /> : '3'}</span>
+                    <div>
+                      <strong>Waiting for a bay</strong>
+                      <small>
+                        {confirmed
+                          ? 'You are in the queue.'
+                          : 'Your next step will appear here.'}
+                      </small>
+                    </div>
+                    <time>{confirmed ? 'NOW' : '—'}</time>
+                  </div>
+                  <div className="journey-step pending">
+                    <span>4</span>
+                    <div>
+                      <strong>Wash in progress</strong>
+                      <small>We’ll let you know when we start.</small>
+                    </div>
+                  </div>
+                  <div className="journey-step pending">
+                    <span>5</span>
+                    <div>
+                      <strong>Ready for collection</strong>
+                      <small>Time to enjoy that fresh finish.</small>
+                    </div>
+                  </div>
+                </div>
+                <div className="tracking-footer">
+                  <div>
+                    <Clock3 size={17} />
+                    <span>
+                      <strong>Estimated wait</strong>
+                      <small>About 20 minutes · Demo estimate</small>
+                    </span>
+                  </div>
+                  <button
+                    className="text-link"
+                    onClick={() =>
+                      showNotice(
+                        'Demo: booking support will be connected before launch.'
+                      )
+                    }
+                  >
+                    Need help?
+                  </button>
+                </div>
+              </div>
+              <div className="tracking-tip">
+                <Sparkles size={19} />
+                <div>
+                  <strong>Good things are on the way.</strong>
+                  <p>
+                    Once connected to the live system, each step will update as
+                    your vehicle moves through the wash.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {tab === 'rewards' && (
+            <section className="page-content narrow-content">
+              <div className="eyebrow">GOOD VISITS COME BACK AROUND</div>
+              <h1>
+                Your little <em>perks.</em>
+              </h1>
+              <p className="subheading">
+                Every eligible wash brings you closer to a reward.
+              </p>
+              <div className="loyalty-card">
+                <div className="loyalty-top">
+                  <div>
+                    <span>CHILL ZONE REWARDS</span>
+                    <h2>Wash. Earn. Repeat.</h2>
+                  </div>
+                  <Gift size={34} />
+                </div>
+                <div className="loyalty-count">
+                  <strong>{stamps}</strong>
+                  <span>/ 5 washes</span>
+                </div>
+                <div className="big-stamps">
+                  {[1, 2, 3, 4, 5].map(n => (
+                    <div className={n <= stamps ? 'earned' : ''} key={n}>
+                      {n <= stamps ? <Check size={21} /> : <span>{n}</span>}
+                    </div>
+                  ))}
+                </div>
+                <div className="loyalty-bottom">
+                  <span>
+                    {5 - stamps} more {5 - stamps === 1 ? 'wash' : 'washes'}{' '}
+                    until your reward
+                  </span>
+                  <span>01 / 01</span>
+                </div>
+              </div>
+              <div className="reward-detail">
+                <div className="reward-gift">
+                  <Gift size={24} />
+                </div>
+                <div className="reward-copy">
+                  <span className="eyebrow">YOUR NEXT REWARD</span>
+                  <h3>One free Standard Wash</h3>
+                  <p>
+                    Complete five eligible paid washes to unlock your reward.
+                  </p>
+                  <span className="reward-terms">
+                    Reward rules shown for preview; final terms set by Chill
+                    Zone.
+                  </span>
+                </div>
+                <span className="locked-pill">
+                  <ShieldCheck size={13} /> LOCKED
+                </span>
+              </div>
+              <div className="section-heading">
+                <div>
+                  <div className="eyebrow">YOUR ACTIVITY</div>
+                  <h2>Recent stamps</h2>
+                </div>
+              </div>
+              <div className="activity-list">
+                <div>
+                  <span className="activity-check">
+                    <Check size={14} />
+                  </span>
+                  <span>
+                    <strong>Standard Wash</strong>
+                    <small>18 November 2026</small>
+                  </span>
+                  <b>+1 stamp</b>
+                </div>
+                <div>
+                  <span className="activity-check">
+                    <Check size={14} />
+                  </span>
+                  <span>
+                    <strong>Express Exterior</strong>
+                    <small>04 November 2026</small>
+                  </span>
+                  <b>+1 stamp</b>
+                </div>
+                <div>
+                  <span className="activity-check">
+                    <Check size={14} />
+                  </span>
+                  <span>
+                    <strong>Full Valet</strong>
+                    <small>21 October 2026</small>
+                  </span>
+                  <b>+1 stamp</b>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {tab === 'account' && (
+            <section className="page-content narrow-content">
+              <div className="eyebrow">THE DETAILS THAT MAKE IT YOURS</div>
+              <h1>
+                Your <em>account.</em>
+              </h1>
+              <p className="subheading">
+                Keep your vehicles and visit preferences in one place.
+              </p>
+              <div className="profile-card">
+                <div className="profile-avatar">T</div>
+                <div>
+                  <h2>Welcome, Customer</h2>
+                  <p>Customer profile preview</p>
+                </div>
+                <span className="verified-label">
+                  <ShieldCheck size={14} /> DEMO
+                </span>
+              </div>
+              <div className="account-section">
+                <h3>
+                  My vehicles{' '}
+                  <button
+                    className="text-link"
+                    onClick={() =>
+                      showNotice(
+                        'Vehicle management will be available in the connected version.'
+                      )
+                    }
+                  >
+                    Manage
+                  </button>
+                </h3>
+                <div className="account-row">
+                  <span className="account-icon">
+                    <CarFront size={20} />
+                  </span>
+                  <span>
+                    <strong>Toyota Corolla</strong>
+                    <small>GP 123 456 · Default vehicle</small>
+                  </span>
+                  <ChevronRight size={17} />
+                </div>
+                <button
+                  className="add-vehicle"
+                  onClick={() =>
+                    showNotice(
+                      'Add vehicle will be connected in the next stage.'
+                    )
+                  }
+                >
+                  <Plus size={16} /> Add another vehicle
+                </button>
+              </div>
+              <div className="account-section">
+                <h3>Preferences</h3>
+                <button
+                  className="account-row"
+                  onClick={() =>
+                    showNotice(
+                      'Notification preferences will be available when messaging is connected.'
+                    )
+                  }
+                >
+                  <span className="account-icon">
+                    <Bell size={19} />
+                  </span>
+                  <span>
+                    <strong>Notifications</strong>
+                    <small>Booking and reward updates</small>
+                  </span>
+                  <ChevronRight size={17} />
+                </button>
+                <button
+                  className="account-row"
+                  onClick={() =>
+                    showNotice(
+                      'Payment methods will be connected in the integration phase.'
+                    )
+                  }
+                >
+                  <span className="account-icon">
+                    <Wallet size={19} />
+                  </span>
+                  <span>
+                    <strong>Payment methods</strong>
+                    <small>Manage your preferred way to pay</small>
+                  </span>
+                  <ChevronRight size={17} />
+                </button>
+                <button
+                  className="account-row"
+                  onClick={() =>
+                    showNotice(
+                      'Visit history is shown in your booking and rewards activity.'
+                    )
+                  }
+                >
+                  <span className="account-icon">
+                    <Receipt size={19} />
+                  </span>
+                  <span>
+                    <strong>Visit history</strong>
+                    <small>Your previous washes and receipts</small>
+                  </span>
+                  <ChevronRight size={17} />
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
+        <footer className="footer">
+          <span>
+            CHILL ZONE <i>·</i> YOUR CAR. OUR CARE.
+          </span>
+          <span>
+            Powered by <strong>Aqua Capricorn Creatives</strong>
+          </span>
+        </footer>
+      </main>
+
+      {notice && (
+        <div className="toast">
+          <Check size={17} />
+          {notice}
+          <button onClick={() => setNotice('')} aria-label="Dismiss">
+            <X size={15} />
+          </button>
+        </div>
+      )}
+      <nav className="mobile-bottom-nav">
+        {navItems.map(item => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              className={tab === item.id ? 'active' : ''}
+              onClick={() => openTab(item.id)}
+            >
+              <Icon size={19} />
+              <span>
+                {item.id === 'book'
+                  ? 'Book'
+                  : item.id === 'track'
+                    ? 'Track'
+                    : item.id === 'account'
+                      ? 'Account'
+                      : item.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+export default App;

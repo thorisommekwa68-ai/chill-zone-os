@@ -1,0 +1,78 @@
+[
+  {
+    "name": "Complete a customer demo booking",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "customer navigation",
+      "service package selection",
+      "vehicle details validation",
+      "preferred arrival selection",
+      "optional refreshment add-on",
+      "booking summary calculation",
+      "demo booking confirmation",
+      "customer wash tracking"
+    ],
+    "description": "Verifies a customer can select a wash, enter vehicle details, choose an arrival window, add a refreshment and see the resulting demo booking in the tracking view.",
+    "steps": [
+      "Open Book a wash",
+      "Select Full Valet",
+      "Enter Toyota Corolla as the vehicle and GP 123 456 as the registration",
+      "Select Tomorrow and 11:00",
+      "Add the refreshment combo",
+      "Confirm the demo booking",
+      "Verify the tracking page shows the vehicle and booking reference"
+    ],
+    "expected": "The customer sees the tracking page with the entered vehicle details and demo booking reference. The interface clearly states that no payment was processed."
+  },
+  {
+    "name": "Show a validation message when vehicle details are missing",
+    "viewport": "mobile",
+    "covers": [
+      "required vehicle details",
+      "booking validation guardrail",
+      "mobile booking workflow"
+    ],
+    "description": "Verifies the customer cannot confirm a booking without entering both vehicle name and registration.",
+    "steps": [
+      "Open Book a wash",
+      "Leave vehicle name and registration empty",
+      "Tap Confirm demo booking"
+    ],
+    "expected": "A visible message asks for vehicle name and registration, and the customer remains on the booking page."
+  },
+  {
+    "name": "Navigate the customer loyalty wallet",
+    "viewport": "desktop",
+    "covers": [
+      "customer rewards navigation",
+      "loyalty stamp progress",
+      "reward eligibility information",
+      "recent loyalty activity"
+    ],
+    "description": "Verifies the customer can open the rewards area and inspect stamp progress, the next reward and recent activity.",
+    "steps": [
+      "Open Rewards from the customer navigation",
+      "Review the five-stamp progress tracker",
+      "Review the next reward and recent stamp activity"
+    ],
+    "expected": "The rewards page shows the customer's current stamp count, five progress positions, the free Standard Wash reward information and recent activity."
+  },
+  {
+    "name": "Review vehicle and account preferences",
+    "viewport": "mobile",
+    "covers": [
+      "customer account navigation",
+      "saved vehicle display",
+      "account preference actions",
+      "mobile customer navigation"
+    ],
+    "description": "Verifies a customer can open their account, see a saved vehicle and access preference actions on a mobile layout.",
+    "steps": [
+      "Open My account from the mobile navigation",
+      "Verify the saved Toyota Corolla vehicle is displayed",
+      "Open Notifications preferences"
+    ],
+    "expected": "The account page displays the saved vehicle and a visible notice explains that notification preferences will be connected in a later integration stage."
+  }
+]
