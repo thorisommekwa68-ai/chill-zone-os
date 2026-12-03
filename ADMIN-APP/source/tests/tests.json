@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Register a cash walk-in and manage its job status",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "walk-in customer creation",
+      "cash payment recorded as paid",
+      "queue entry",
+      "booking status updates"
+    ],
+    "description": "Verifies a staff member can register a walk-in with vehicle and service details, add it to the queue, and progress the job.",
+    "steps": [
+      "Open Add walk-in from the overview",
+      "Enter customer name, phone, vehicle and registration",
+      "Choose Full Valet and Cash, then add to queue",
+      "Open Bookings & queue and change the new job to In progress, then Completed"
+    ],
+    "expected": "The new walk-in appears in the queue with the selected service, amount and Paid cash status, and its job status can be changed."
+  },
+  {
+    "name": "Create a customer profile without a booking",
+    "viewport": "desktop",
+    "covers": ["manual customer creation", "customer directory search"],
+    "description": "Checks that the administrator can add a customer independently of a wash booking and find the profile in the directory.",
+    "steps": [
+      "Open Customers",
+      "Choose Add customer and enter a name and phone number",
+      "Save the customer",
+      "Search for the new customer's name"
+    ],
+    "expected": "The customer appears in the directory with the entered contact details and no booking is created."
+  },
+  {
+    "name": "Filter and update online bookings on mobile",
+    "viewport": "mobile",
+    "covers": [
+      "online booking visibility",
+      "booking search and filtering",
+      "booking status management",
+      "mark unpaid job as paid",
+      "responsive admin layout"
+    ],
+    "description": "Checks the mobile booking-management workflow for both online reservations and payment updates.",
+    "steps": [
+      "Open Bookings & queue",
+      "Filter to Online and search for a customer or registration",
+      "Change a booking status to In progress",
+      "Reset filters and mark an unpaid job as paid"
+    ],
+    "expected": "Online reservations can be found and updated, filters can be reset, and the payment status changes to Paid."
+  },
+  {
+    "name": "Validate incomplete walk-in records",
+    "viewport": "desktop",
+    "covers": ["walk-in required-field validation"],
+    "description": "Ensures an incomplete walk-in cannot be added to the operational queue.",
+    "steps": [
+      "Open Add walk-in",
+      "Leave customer name, vehicle or registration blank",
+      "Submit Add to queue"
+    ],
+    "expected": "A visible validation message asks for the required details and no incomplete walk-in is added."
+  }
+]
