@@ -1,0 +1,22 @@
+{
+  "name": "chill-zone-car-wash",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/customer",
+    "apps/admin"
+  ],
+  "scripts": {
+    "dev:customer": "npm run dev --workspace @chill-zone/customer",
+    "dev:admin": "npm run dev --workspace @chill-zone/admin",
+    "dev:all": "concurrently --kill-others --names customer,admin \"npm run dev:customer\" \"npm run dev:admin\"",
+    "build:customer": "npm run build --workspace @chill-zone/customer",
+    "build:admin": "npm run build --workspace @chill-zone/admin",
+    "build": "npm run build:customer && npm run build:admin",
+    "preview:customer": "npm run preview --workspace @chill-zone/customer",
+    "preview:admin": "npm run preview --workspace @chill-zone/admin"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

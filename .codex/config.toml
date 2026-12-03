@@ -1,0 +1,21 @@
+# Project-scoped MCP servers. Codex loads this file for trusted repositories.
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp@latest"]
+env_vars = ["CONTEXT7_API_KEY"]
+startup_timeout_sec = 30
+tool_timeout_sec = 60
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+
+# Optional GitHub MCP server. Uncomment only after GITHUB_PAT_TOKEN is supplied
+# through the local environment or a secret manager. Never put the token here.
+# [mcp_servers.github]
+# url = "https://api.githubcopilot.com/mcp/"
+# bearer_token_env_var = "GITHUB_PAT_TOKEN"
+# enabled = true

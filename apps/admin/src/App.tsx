@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   Activity,
-  ArrowDownRight,
   ArrowUpRight,
   Banknote,
   Bell,
@@ -11,11 +10,7 @@ import {
   ChevronDown,
   Clock3,
   CreditCard,
-  DollarSign,
-  Download,
-  Gauge,
   LayoutDashboard,
-  LogOut,
   Menu,
   MoreHorizontal,
   Plus,
@@ -28,7 +23,6 @@ import {
   Waves,
   X,
   CircleCheck,
-  CircleAlert,
   Filter,
   ClipboardList,
 } from 'lucide-react';

@@ -7,17 +7,14 @@ import {
   Check,
   ChevronRight,
   Clock3,
-  CreditCard,
   Gift,
   House,
   MapPin,
   Menu,
-  Minus,
   Plus,
   Receipt,
   ShieldCheck,
   Sparkles,
-  Ticket,
   UserRound,
   Utensils,
   Wallet,
@@ -81,11 +78,9 @@ function App() {
   const [date, setDate] = useState('Today');
   const [time, setTime] = useState('10:30');
   const [refreshment, setRefreshment] = useState(false);
-  const [booking, setBooking] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [notice, setNotice] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [activeReward, setActiveReward] = useState(false);
 
   const currentPackage = packages.find(item => item.id === selectedPackage)!;
   const total = currentPackage.price + (refreshment ? 35 : 0);
@@ -111,9 +106,7 @@ function App() {
       showNotice('Add your vehicle name and registration to continue.');
       return;
     }
-    setBooking(true);
     setConfirmed(true);
-    setBooking(false);
     setTab('track');
     showNotice('Demo booking confirmed. No payment was processed.');
   }
