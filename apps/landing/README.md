@@ -31,6 +31,14 @@ The dev server uses `http://localhost:5175/landing-page.html`. The production bu
 
 The publishable key is intended for browser use. Never place a Supabase secret or `service_role` key in a `VITE_` variable or any browser bundle. The migration exposes only published content to anonymous visitors; it grants no anonymous write access. The public Storage bucket serves image files by URL but does not allow browser uploads.
 
+### Content fields
+
+- `landing_foods`: set `name`, `category`, and `description`; `price` is in major currency units (for example `45.00`) with an ISO currency code such as `ZAR`. Use `is_available` for sold-out items, `is_published` to show/hide them, and `display_order` to control their order. `action_label` and an HTTPS `action_url` are optional and must be set together.
+- `landing_events`: set `title`, `starts_at` with a timezone (for example `2026-12-20T15:00:00+02:00`), and a description. `ends_at`, `location`, image fields, and the optional paired action are available. Upcoming/past filters are based on `starts_at`.
+- `landing_media`: add one published row per placement using the `media_key` list below, with an `image_path` and descriptive `alt_text`. `object_position` accepts CSS object-position values such as `center` or `50% 35%`.
+
+All three tables default to unpublished. Upload each file first, then enter its bucket-relative path in the row, check the preview, and publish it when ready.
+
 ### Image paths
 
 Store paths relative to the bucket root, for example `site/hero.webp` or `menu/iced-coffee.jpg`. Do not paste a full Supabase URL into an `image_path` field. The page builds the public URL from the bucket and path.
