@@ -229,7 +229,7 @@
       <div class="wrap footer-grid">
         <div class="footer-brand"><a class="brand" href="#home">CHILL ZONE</a><p>Clean cars. Good vibes. Better experiences.</p><p>Come in for a clean. Stay for the chill.</p></div>
         <nav class="footer-nav" aria-label="Footer navigation">
-          <a href="#home">Home</a><a href="#services">Our Services</a><a href="#experience">Experience</a><a href="#food">Food &amp; Refreshments</a><a href="#events">Events</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a>
+          <a href="#home">Home</a><a href="#services">Our Services</a><a href="#experience">Experience</a><a href="#food">Food &amp; Refreshments</a><a href="#events">Events</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a><a href="./privacy-policy.html">Privacy Policy</a><a href="./cookie-policy.html">Cookie Policy</a>
         </nav>
         <a class="button button-gold footer-book" href="https://chill-zone-os-5iq.pages.dev/">BOOK YOUR WASH <span aria-hidden="true">↗</span></a>
       </div>
@@ -248,9 +248,162 @@
       </div>
     </dialog>
 
+    <dialog class="policy-notice" id="policy-notice" aria-labelledby="policy-notice-title">
+      <div class="policy-notice-copy">
+        <div id="policy-notice-summary">
+          <p class="kicker">YOUR PRIVACY MATTERS</p>
+          <h2 id="policy-notice-title">Cookie &amp; privacy notice</h2>
+          <p>
+            Essential storage keeps booking accounts working. We do not currently run analytics or advertising cookies. Choose whether to allow these optional categories, and read our
+            <a href="./cookie-policy.html">Cookie Policy</a> and
+            <a href="./privacy-policy.html">Privacy Policy</a>.
+          </p>
+          <div class="policy-notice-actions">
+            <button class="button button-gold cookie-choice-button" type="button" id="accept-all-cookies">Accept all</button>
+            <button class="button button-ink cookie-choice-button" type="button" id="edit-cookie-settings">Edit cookie settings</button>
+            <button class="button button-ink cookie-choice-button" type="button" id="essential-only-cookies">Essential only</button>
+          </div>
+          <p class="policy-notice-note">This notice appears each time you open the site. Your saved settings do not hide it.</p>
+        </div>
+        <section id="cookie-settings-panel" aria-labelledby="cookie-settings-title" hidden>
+          <p class="kicker">YOUR CHOICES</p>
+          <h2 id="cookie-settings-title">Edit cookie settings</h2>
+          <p>Essential storage is always on. Analytics and marketing technologies are not currently active; these choices are saved for your preferences.</p>
+          <div class="cookie-setting-row">
+            <div><h3>Essential storage</h3><p>Required for sign-in and core service functions.</p></div>
+            <span class="cookie-essential-label">Always on</span>
+          </div>
+          <div class="cookie-setting-row">
+            <div><h3>Analytics</h3><p>Helps measure how the service is used.</p></div>
+            <div class="cookie-toggle-group" role="group" aria-label="Analytics setting">
+              <button class="button button-gold cookie-choice-button cookie-toggle-button" type="button" data-cookie-category="analytics" data-cookie-value="on" aria-pressed="false">On</button>
+              <button class="button button-ink cookie-choice-button cookie-toggle-button" type="button" data-cookie-category="analytics" data-cookie-value="off" aria-pressed="true">Off</button>
+            </div>
+          </div>
+          <div class="cookie-setting-row">
+            <div><h3>Marketing</h3><p>Would be used for advertising or campaign measurement.</p></div>
+            <div class="cookie-toggle-group" role="group" aria-label="Marketing setting">
+              <button class="button button-gold cookie-choice-button cookie-toggle-button" type="button" data-cookie-category="marketing" data-cookie-value="on" aria-pressed="false">On</button>
+              <button class="button button-ink cookie-choice-button cookie-toggle-button" type="button" data-cookie-category="marketing" data-cookie-value="off" aria-pressed="true">Off</button>
+            </div>
+          </div>
+          <p class="cookie-settings-error" id="cookie-settings-error" role="alert" hidden></p>
+          <div class="policy-notice-actions">
+            <button class="button button-gold cookie-choice-button" type="button" id="save-cookie-settings">Save settings</button>
+            <button class="button button-ink cookie-choice-button" type="button" id="cancel-cookie-settings">Back</button>
+          </div>
+        </section>
+      </div>
+    </dialog>
+    <button class="button button-ink cookie-settings-tab" type="button" id="cookie-settings-tab">Cookie settings</button>
+
     <script>
       const menuToggle = document.querySelector('#menu-toggle');
       const siteNav = document.querySelector('#site-nav');
+      const policyNotice = document.querySelector('#policy-notice');
+      const policyNoticeSummary = document.querySelector('#policy-notice-summary');
+      const cookieSettingsPanel = document.querySelector('#cookie-settings-panel');
+      const cookieSettingsError = document.querySelector('#cookie-settings-error');
+      const cookiePreferenceKey = 'chill-zone-cookie-preferences';
+      const defaultCookiePreferences = { analytics: false, marketing: false };
+      let cookiePreferences = { ...defaultCookiePreferences };
+      let pendingCookiePreferences = { ...defaultCookiePreferences };
+
+      function readCookiePreferences() {
+        const saved = window.localStorage.getItem(cookiePreferenceKey);
+        if (!saved) return { ...defaultCookiePreferences };
+
+        const parsed = JSON.parse(saved);
+        if (
+          parsed &&
+          typeof parsed.analytics === 'boolean' &&
+          typeof parsed.marketing === 'boolean'
+        ) {
+          return { analytics: parsed.analytics, marketing: parsed.marketing };
+        }
+
+        throw new Error('Saved cookie settings have an unexpected format.');
+      }
+
+      function updateCookiePreferenceButtons() {
+        document.querySelectorAll('[data-cookie-category][data-cookie-value]').forEach(button => {
+          const category = button.dataset.cookieCategory;
+          const enabled = button.dataset.cookieValue === 'on';
+          const selected = (category === 'analytics' || category === 'marketing') &&
+            pendingCookiePreferences[category] === enabled;
+          button.setAttribute('aria-pressed', String(selected));
+        });
+      }
+
+      function openPolicyNotice(editSettings = false) {
+        cookieSettingsError.hidden = true;
+        try {
+          cookiePreferences = readCookiePreferences();
+        } catch (error) {
+          console.error('Unable to read saved cookie settings:', error);
+          cookieSettingsError.textContent = 'Saved settings could not be read. You can choose again below.';
+          cookieSettingsError.hidden = false;
+        }
+        pendingCookiePreferences = { ...cookiePreferences };
+        policyNoticeSummary.hidden = editSettings;
+        cookieSettingsPanel.hidden = !editSettings;
+        updateCookiePreferenceButtons();
+        if (!policyNotice.open) policyNotice.show();
+      }
+
+      function saveCookiePreferences(preferences) {
+        try {
+          window.localStorage.setItem(cookiePreferenceKey, JSON.stringify(preferences));
+        } catch (error) {
+          console.error('Unable to save cookie settings:', error);
+          cookieSettingsError.textContent = 'Your settings could not be saved. Check that browser storage is enabled and try again.';
+          cookieSettingsError.hidden = false;
+          policyNoticeSummary.hidden = true;
+          cookieSettingsPanel.hidden = false;
+          return;
+        }
+
+        cookiePreferences = { ...preferences };
+        cookieSettingsError.hidden = true;
+        policyNotice.close();
+      }
+
+      document.querySelectorAll('[data-cookie-category][data-cookie-value]').forEach(button => {
+        button.addEventListener('click', () => {
+          const category = button.dataset.cookieCategory;
+          if (category !== 'analytics' && category !== 'marketing') return;
+          pendingCookiePreferences[category] = button.dataset.cookieValue === 'on';
+          updateCookiePreferenceButtons();
+        });
+      });
+
+      document.querySelector('#accept-all-cookies').addEventListener('click', () => {
+        saveCookiePreferences({ analytics: true, marketing: true });
+      });
+      document.querySelector('#essential-only-cookies').addEventListener('click', () => {
+        saveCookiePreferences(defaultCookiePreferences);
+      });
+      document.querySelector('#edit-cookie-settings').addEventListener('click', () => {
+        openPolicyNotice(true);
+      });
+      document.querySelector('#save-cookie-settings').addEventListener('click', () => {
+        saveCookiePreferences(pendingCookiePreferences);
+      });
+      document.querySelector('#cancel-cookie-settings').addEventListener('click', () => {
+        openPolicyNotice(false);
+      });
+      document.querySelector('#cookie-settings-tab').addEventListener('click', () => {
+        openPolicyNotice(true);
+      });
+
+      function showPolicyNotice() {
+        openPolicyNotice();
+      }
+
+      showPolicyNotice();
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) showPolicyNotice();
+      });
 
       function setMenuOpen(open) {
         menuToggle.setAttribute('aria-expanded', String(open));

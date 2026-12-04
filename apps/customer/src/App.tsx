@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
@@ -25,6 +25,29 @@ import { supabase } from './supabase';
 
 type Tab = 'home' | 'book' | 'track' | 'rewards' | 'account';
 type PackageId = 'express' | 'standard' | 'full' | 'premium';
+type CookiePreferences = { analytics: boolean; marketing: boolean };
+
+const defaultCookiePreferences: CookiePreferences = { analytics: false, marketing: false };
+const cookiePreferencesStorageKey = 'chill-zone-cookie-preferences';
+
+function readCookiePreferences(): CookiePreferences {
+  const saved = window.localStorage.getItem(cookiePreferencesStorageKey);
+  if (!saved) return { ...defaultCookiePreferences };
+
+  const parsed: unknown = JSON.parse(saved);
+  if (
+    typeof parsed === 'object' &&
+    parsed !== null &&
+    'analytics' in parsed &&
+    typeof parsed.analytics === 'boolean' &&
+    'marketing' in parsed &&
+    typeof parsed.marketing === 'boolean'
+  ) {
+    return { analytics: parsed.analytics, marketing: parsed.marketing };
+  }
+
+  throw new Error('Saved cookie settings have an unexpected format.');
+}
 
 const packages: {
   id: PackageId;
@@ -110,6 +133,39 @@ function App() {
   const [deleteError, setDeleteError] = useState('');
   const [notice, setNotice] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
+  const policyNoticeRef = useRef<HTMLDialogElement>(null);
+  const [cookiePreferences, setCookiePreferences] = useState(defaultCookiePreferences);
+  const [pendingCookiePreferences, setPendingCookiePreferences] = useState(defaultCookiePreferences);
+  const [editingCookieSettings, setEditingCookieSettings] = useState(false);
+  const [cookiePreferenceError, setCookiePreferenceError] = useState('');
+
+  useEffect(() => {
+    const policyNotice = policyNoticeRef.current;
+    if (!policyNotice) return;
+    if (!policyNotice.open) policyNotice.show();
+
+    function loadPreferences() {
+      try {
+        const saved = readCookiePreferences();
+        setCookiePreferences(saved);
+        setPendingCookiePreferences(saved);
+        setCookiePreferenceError('');
+      } catch (error) {
+        console.error('Unable to read saved cookie settings:', error);
+        setCookiePreferenceError('Saved settings could not be read. You can choose again below.');
+      }
+    }
+
+    loadPreferences();
+    const reopenOnHistoryNavigation = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      loadPreferences();
+      setEditingCookieSettings(false);
+      if (!policyNotice.open) policyNotice.show();
+    };
+    window.addEventListener('pageshow', reopenOnHistoryNavigation);
+    return () => window.removeEventListener('pageshow', reopenOnHistoryNavigation);
+  }, []);
 
   useEffect(() => {
     if (!supabase) {
@@ -295,12 +351,92 @@ function App() {
     setMobileMenu(false);
   }
 
-  if (showAuth) {
-    return <AuthPage recoveryMode={recoveryMode} onAuthenticated={finishAuthentication} />;
+  function updateCookiePreference(category: keyof CookiePreferences, enabled: boolean) {
+    setPendingCookiePreferences(current => ({ ...current, [category]: enabled }));
+  }
+
+  function saveCookiePreferences(preferences: CookiePreferences) {
+    try {
+      window.localStorage.setItem(cookiePreferencesStorageKey, JSON.stringify(preferences));
+    } catch (error) {
+      console.error('Unable to save cookie settings:', error);
+      setCookiePreferenceError('Your settings could not be saved. Check that browser storage is enabled and try again.');
+      setEditingCookieSettings(true);
+      return;
+    }
+
+    setCookiePreferences(preferences);
+    setPendingCookiePreferences(preferences);
+    setCookiePreferenceError('');
+    setEditingCookieSettings(false);
+    policyNoticeRef.current?.close();
+  }
+
+  function openCookieSettings() {
+    setPendingCookiePreferences(cookiePreferences);
+    setEditingCookieSettings(true);
+    const policyNotice = policyNoticeRef.current;
+    if (policyNotice && !policyNotice.open) policyNotice.show();
   }
 
   return (
-    <div className="app-shell">
+    <>
+      <dialog
+        ref={policyNoticeRef}
+        className="policy-notice-dialog"
+        aria-labelledby="policy-notice-title"
+      >
+        {!editingCookieSettings ? (
+          <>
+            <p className="eyebrow">YOUR PRIVACY MATTERS</p>
+            <h2 id="policy-notice-title">Cookie &amp; privacy notice</h2>
+            <p>
+              Essential storage keeps booking accounts working. We do not currently run analytics or advertising cookies. Choose whether to allow these optional categories, and read our
+              <a href="./cookie-policy.html"> Cookie Policy</a> and <a href="./privacy-policy.html">Privacy Policy</a>.
+            </p>
+            <div className="policy-notice-actions">
+              <button className="button button-primary cookie-choice-button" type="button" onClick={() => saveCookiePreferences({ analytics: true, marketing: true })}>Accept all</button>
+              <button className="button button-primary cookie-choice-button" type="button" onClick={() => setEditingCookieSettings(true)}>Edit cookie settings</button>
+              <button className="button button-primary cookie-choice-button" type="button" onClick={() => saveCookiePreferences(defaultCookiePreferences)}>Essential only</button>
+            </div>
+            <p className="policy-notice-note">This notice appears each time you open the booking system. Saved settings do not hide it.</p>
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">YOUR CHOICES</p>
+            <h2 id="policy-notice-title">Edit cookie settings</h2>
+            <p>Essential storage is always on. Analytics and marketing technologies are not currently active; these choices are saved for your preferences.</p>
+            <div className="cookie-setting-row">
+              <div><h3>Essential storage</h3><p>Required for sign-in and core service functions.</p></div>
+              <span className="cookie-essential-label">Always on</span>
+            </div>
+            <div className="cookie-setting-row">
+              <div><h3>Analytics</h3><p>Helps measure how the service is used.</p></div>
+              <div className="cookie-toggle-group" role="group" aria-label="Analytics setting">
+                <button className="button button-primary cookie-choice-button cookie-toggle-button" type="button" aria-pressed={pendingCookiePreferences.analytics} onClick={() => updateCookiePreference('analytics', true)}>On</button>
+                <button className="button button-primary cookie-choice-button cookie-toggle-button" type="button" aria-pressed={!pendingCookiePreferences.analytics} onClick={() => updateCookiePreference('analytics', false)}>Off</button>
+              </div>
+            </div>
+            <div className="cookie-setting-row">
+              <div><h3>Marketing</h3><p>Would be used for advertising or campaign measurement.</p></div>
+              <div className="cookie-toggle-group" role="group" aria-label="Marketing setting">
+                <button className="button button-primary cookie-choice-button cookie-toggle-button" type="button" aria-pressed={pendingCookiePreferences.marketing} onClick={() => updateCookiePreference('marketing', true)}>On</button>
+                <button className="button button-primary cookie-choice-button cookie-toggle-button" type="button" aria-pressed={!pendingCookiePreferences.marketing} onClick={() => updateCookiePreference('marketing', false)}>Off</button>
+              </div>
+            </div>
+            {cookiePreferenceError && <p className="cookie-settings-error" role="alert">{cookiePreferenceError}</p>}
+            <div className="policy-notice-actions">
+              <button className="button button-primary cookie-choice-button" type="button" onClick={() => saveCookiePreferences(pendingCookiePreferences)}>Save settings</button>
+              <button className="button button-primary cookie-choice-button" type="button" onClick={() => setEditingCookieSettings(false)}>Back</button>
+            </div>
+          </>
+        )}
+      </dialog>
+      <button className="button button-primary cookie-settings-tab" type="button" onClick={openCookieSettings}>Cookie settings</button>
+      {showAuth && (
+        <AuthPage recoveryMode={recoveryMode} onAuthenticated={finishAuthentication} />
+      )}
+      <div className="app-shell" hidden={showAuth}>
       <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
         <div className="brand-lockup">
           <div className="brand-mark">CZ</div>
@@ -1093,6 +1229,10 @@ function App() {
           <span>
             Powered by <strong>Aqua Capricorn Creatives</strong>
           </span>
+          <span className="footer-policy-links">
+            <a href="./privacy-policy.html">Privacy Policy</a>
+            <a href="./cookie-policy.html">Cookie Policy</a>
+          </span>
         </footer>
       </main>
 
@@ -1128,7 +1268,8 @@ function App() {
           );
         })}
       </nav>
-    </div>
+      </div>
+    </>
   );
 }
 
