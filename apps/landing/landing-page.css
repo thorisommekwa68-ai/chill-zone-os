@@ -271,7 +271,7 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 70%;
 }
 
 .hero-inner {
@@ -421,7 +421,7 @@ p {
   height: 500px;
   border-radius: var(--radius-card);
   object-fit: cover;
-  object-position: center;
+  object-position: center 54%;
 }
 
 .services {
@@ -452,7 +452,7 @@ p {
 
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -469,8 +469,24 @@ p {
 
 .service-card > img {
   width: 100%;
-  height: 175px;
+  height: 190px;
   object-fit: cover;
+}
+
+.service-express-image {
+  object-position: center 58%;
+}
+
+.service-standard-image {
+  object-position: center 50%;
+}
+
+.service-valet-image {
+  object-position: center 49%;
+}
+
+.service-premium-image {
+  object-position: center 48%;
 }
 
 .service-copy {
@@ -550,8 +566,8 @@ p {
 
 .experience-grid {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  grid-template-rows: repeat(2, minmax(220px, 250px));
+  grid-template-columns: minmax(0, 1.3fr) minmax(250px, 1fr);
+  grid-template-rows: minmax(340px, 450px);
   gap: 16px;
 }
 
@@ -560,10 +576,6 @@ p {
   height: 100%;
   border-radius: var(--radius-card);
   object-fit: cover;
-}
-
-.experience-main-image {
-  grid-row: 1 / span 2;
 }
 
 .experience-note {
@@ -862,6 +874,12 @@ p {
   line-height: 1.6;
 }
 
+@media (max-width: 1050px) {
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 850px) {
   .wrap {
     width: min(100% - 48px, 720px);
@@ -885,6 +903,14 @@ p {
 
   .about-image {
     height: 420px;
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .service-card > img {
+    height: 230px;
   }
 
   .food-grid,
@@ -1052,7 +1078,7 @@ p {
   }
 
   .service-card > img {
-    height: 190px;
+    height: 240px;
   }
 
   .service-copy,
@@ -1071,12 +1097,7 @@ p {
   }
 
   .experience-main-image {
-    grid-row: auto;
     height: 340px !important;
-  }
-
-  .experience-detail-image {
-    height: 220px !important;
   }
 
   .experience-note {

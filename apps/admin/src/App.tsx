@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import {
   Activity,
   ArrowUpRight,
@@ -12,7 +13,7 @@ import {
   CreditCard,
   LayoutDashboard,
   Menu,
-  MoreHorizontal,
+  LogOut,
   Plus,
   Search,
   Settings,
@@ -26,6 +27,8 @@ import {
   Filter,
   ClipboardList,
 } from 'lucide-react';
+import AuthPage from './AuthPage';
+import { supabase } from './supabase';
 
 type Customer = {
   id: number;
@@ -38,6 +41,7 @@ type Customer = {
 };
 type Booking = {
   id: string;
+  databaseId?: string;
   customer: string;
   phone: string;
   vehicle: string;
@@ -48,7 +52,7 @@ type Booking = {
   source: 'Online' | 'Walk-in';
   payment: 'Paid' | 'Cash due' | 'Unpaid';
   amount: number;
-  status: 'Confirmed' | 'In progress' | 'Completed' | 'Waiting';
+  status: 'Confirmed' | 'In progress' | 'Completed' | 'Waiting' | 'Cancelled';
 };
 const initialCustomers: Customer[] = [
   {
@@ -164,6 +168,7 @@ const initialBookings: Booking[] = [
     status: 'Completed',
   },
 ];
+const demoBookingIds = new Set(initialBookings.map(booking => booking.id));
 const services = [
   {
     name: 'Express Exterior',
@@ -191,11 +196,31 @@ const services = [
   },
 ];
 const money = (n: number) => 'R' + n.toLocaleString('en-ZA');
+const serviceNames: Record<string, string> = {
+  express: 'Express Exterior',
+  standard: 'Standard Wash',
+  full: 'Full Valet',
+  premium: 'Premium Detail',
+};
+const bookingStatuses: Record<string, Booking['status']> = {
+  received: 'Confirmed',
+  confirmed: 'Confirmed',
+  waiting: 'Waiting',
+  in_progress: 'In progress',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+};
 const localDate = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 function App() {
+  const [authSession, setAuthSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [profileRole, setProfileRole] = useState<string | null>(null);
+  const [roleLoading, setRoleLoading] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [authError, setAuthError] = useState('');
   const [page, setPage] = useState('Overview');
   const [bookings, setBookings] = useState(initialBookings);
   const [customers, setCustomers] = useState(initialCustomers);
@@ -221,6 +246,135 @@ function App() {
   });
   const [mobileMenu, setMobileMenu] = useState(false);
   const [reportDate, setReportDate] = useState(localDate());
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!active) return;
+      setAuthSession(nextSession);
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+    });
+
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+      setAuthSession(session);
+      setAuthLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setAuthSession(null);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authLoading) return;
+    const client = supabase;
+    if (!authSession || !client) {
+      setProfileRole(null);
+      setRoleLoading(false);
+      return;
+    }
+
+    let active = true;
+    setRoleLoading(true);
+    setAuthError('');
+    void (async () => {
+      try {
+        const { data, error } = await client
+          .from('profiles')
+          .select('role')
+          .eq('id', authSession.user.id)
+          .maybeSingle();
+        if (!active) return;
+        setRoleLoading(false);
+        if (error) {
+          setProfileRole(null);
+          setRecoveryMode(false);
+          setAuthError('We could not verify admin access. Check the Supabase migration and profile access policies.');
+          void client.auth.signOut();
+        } else if (!['admin', 'super_admin'].includes(data?.role || '')) {
+          setProfileRole(null);
+          setRecoveryMode(false);
+          setAuthError('This account is not enabled for admin access. Ask the project owner to assign the admin role.');
+          void client.auth.signOut();
+        } else {
+          setProfileRole(data?.role ?? null);
+        }
+      } catch {
+        if (!active) return;
+        setRoleLoading(false);
+        setProfileRole(null);
+        setRecoveryMode(false);
+        setAuthError('We could not verify admin access. Check your Supabase connection and profile access policies.');
+        void client.auth.signOut();
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [authLoading, authSession?.user.id]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (
+      authLoading ||
+      !authSession ||
+      !client ||
+      !['admin', 'super_admin'].includes(profileRole || '')
+    ) return;
+
+    let active = true;
+    void (async () => {
+      const { data, error } = await client
+        .from('bookings')
+        .select('id, service_slug, vehicle_name, registration_number, preferred_date, preferred_time, total_amount, status, profiles(full_name)')
+        .order('preferred_date', { ascending: true })
+        .order('preferred_time', { ascending: true });
+
+      if (!active) return;
+      if (error) {
+        console.error('Unable to load Supabase bookings:', error.message);
+        return;
+      }
+
+      const liveBookings: Booking[] = (data || []).map(row => ({
+        id: `CZ-${row.id.slice(0, 8).toUpperCase()}`,
+        databaseId: row.id,
+        customer: row.profiles?.full_name || 'Customer',
+        phone: '—',
+        vehicle: row.vehicle_name,
+        plate: row.registration_number,
+        service: serviceNames[row.service_slug] || row.service_slug,
+        time: row.preferred_time.slice(0, 5),
+        date: row.preferred_date,
+        source: 'Online',
+        payment: 'Unpaid',
+        amount: Number(row.total_amount),
+        status: bookingStatuses[row.status] || 'Confirmed',
+      }));
+
+      setBookings(previous => [
+        ...liveBookings,
+        ...previous.filter(booking => !demoBookingIds.has(booking.id)),
+      ]);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [authLoading, authSession?.user.id, profileRole]);
+
   const active = bookings.filter(
     b =>
       b.status === 'Waiting' ||
@@ -259,8 +413,30 @@ function App() {
     setNotice(message);
     window.setTimeout(() => setNotice(''), 3200);
   };
-  const updateBooking = (id: string, patch: Partial<Booking>) =>
-    setBookings(prev => prev.map(b => (b.id === id ? { ...b, ...patch } : b)));
+  const updateBooking = async (id: string, patch: Partial<Booking>) => {
+    const booking = bookings.find(item => item.id === id);
+    if (!booking) return;
+
+    if (booking.databaseId && patch.status && supabase) {
+      const statusToDatabase: Record<Booking['status'], string> = {
+        Confirmed: 'confirmed',
+        Waiting: 'waiting',
+        'In progress': 'in_progress',
+        Completed: 'completed',
+        Cancelled: 'cancelled',
+      };
+      const { error } = await supabase
+        .from('bookings')
+        .update({ status: statusToDatabase[patch.status] })
+        .eq('id', booking.databaseId);
+      if (error) {
+        flash('The booking status could not be saved. Please retry.');
+        return;
+      }
+    }
+
+    setBookings(prev => prev.map(item => (item.id === id ? { ...item, ...patch } : item)));
+  };
   const addWalkin = () => {
     if (!walkin.name.trim() || !walkin.vehicle.trim() || !walkin.plate.trim()) {
       flash('Add the customer name, vehicle and registration first.');
@@ -323,6 +499,37 @@ function App() {
     flash('Customer profile created.');
   };
   const statusClass = (s: string) => s.toLowerCase().replace(' ', '-');
+
+  async function finishAuthentication() {
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    setAuthSession(session);
+    setRecoveryMode(false);
+  }
+
+  async function signOut() {
+    if (supabase) await supabase.auth.signOut();
+    setProfileRole(null);
+    setAuthError('');
+  }
+
+  if (authLoading || (authSession && roleLoading)) {
+    return (
+      <main className="auth-page admin-auth-page">
+        <section className="auth-card auth-loading-card" aria-live="polite">
+          <span className="auth-brand-mark"><Waves size={20} /></span>
+          <p className="auth-eyebrow">TEAM ACCESS</p>
+          <h1>Checking your access…</h1>
+          <p className="auth-intro">Verifying your Chill Zone operations account.</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (!authSession || !['admin', 'super_admin'].includes(profileRole || '') || recoveryMode) {
+    return <AuthPage recoveryMode={recoveryMode} accessMessage={authError} onAuthenticated={finishAuthentication} />;
+  }
+
   return (
     <div className="shell">
       <aside className={mobileMenu ? 'sidebar open' : 'sidebar'}>
@@ -370,12 +577,14 @@ function App() {
             <Settings size={18} /> Settings
           </button>
           <div className="user-mini">
-            <div className="avatar">CZ</div>
+            <div className="avatar">{authSession.user.email?.slice(0, 2).toUpperCase() || 'CZ'}</div>
             <div>
-              <b>Branch manager</b>
-              <span>Administrator</span>
+              <b>{authSession.user.email || 'Admin account'}</b>
+              <span>{profileRole === 'super_admin' ? 'Core administrator' : 'Administrator'}</span>
             </div>
-            <MoreHorizontal size={18} />
+            <button className="signout-icon" onClick={signOut} title="Sign out" aria-label="Sign out">
+              <LogOut size={17} />
+            </button>
           </div>
         </div>
       </aside>
@@ -655,6 +864,7 @@ function App() {
                     <option>Waiting</option>
                     <option>In progress</option>
                     <option>Completed</option>
+                    <option>Cancelled</option>
                   </select>
                   <button
                     className="secondary"
@@ -728,8 +938,9 @@ function App() {
                               <option>Confirmed</option>
                               <option>In progress</option>
                               <option>Completed</option>
+                              <option>Cancelled</option>
                             </select>
-                            {b.payment !== 'Paid' && (
+                            {b.payment !== 'Paid' && !b.databaseId && (
                               <button
                                 className="mark-paid"
                                 onClick={() =>

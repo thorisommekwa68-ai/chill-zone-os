@@ -1111,6 +1111,16 @@ h2 em {
   align-items: center;
   gap: 8px;
 }
+.booking-submit-error {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(153, 40, 32, 0.2);
+  border-radius: var(--radius-small);
+  color: #8e2c25;
+  background: rgba(153, 40, 32, 0.08);
+  font-size: 11px;
+  line-height: 1.5;
+}
 .tracking-card {
   background: var(--color-dashboard-card);
   border: 1px solid var(--color-border-dark);
@@ -1517,6 +1527,67 @@ h2 em {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.account-section > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.account-danger {
+  border-color: rgba(153, 40, 32, 0.3);
+}
+.danger-button,
+.secondary-button {
+  min-height: 39px;
+  border-radius: var(--radius-small);
+  padding: 9px 13px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.danger-button {
+  border: 1px solid #8e2c25;
+  color: #fff;
+  background: #8e2c25;
+}
+.danger-button:hover:not(:disabled) {
+  background: #6f201b;
+}
+.secondary-button {
+  border: 1px solid var(--color-border-soft);
+  color: var(--color-text-primary);
+  background: transparent;
+}
+.delete-account-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 15px;
+}
+.delete-account-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.delete-account-form input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-small);
+  padding: 9px 11px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+.delete-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.delete-account-error {
+  margin: 0;
+  color: #8e2c25 !important;
+  font-size: 11px;
 }
 .account-row {
   width: 100%;

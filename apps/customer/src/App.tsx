@@ -1,25 +1,27 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import {
   ArrowRight,
   Bell,
   CalendarDays,
   CarFront,
   Check,
-  ChevronRight,
   Clock3,
   Gift,
   House,
+  LogOut,
   MapPin,
   Menu,
   Plus,
-  Receipt,
   ShieldCheck,
   Sparkles,
   UserRound,
   Utensils,
-  Wallet,
   X,
 } from 'lucide-react';
+import AuthPage from './AuthPage';
+import { supabase } from './supabase';
 
 type Tab = 'home' | 'book' | 'track' | 'rewards' | 'account';
 type PackageId = 'express' | 'standard' | 'full' | 'premium';
@@ -70,8 +72,28 @@ const money = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
+function dateForBookingChoice(choice: string) {
+  const bookingDay = new Date();
+  if (choice === 'Tomorrow') {
+    bookingDay.setDate(bookingDay.getDate() + 1);
+  } else if (choice === 'Friday' || choice === 'Saturday') {
+    const targetDay = choice === 'Friday' ? 5 : 6;
+    bookingDay.setDate(bookingDay.getDate() + ((targetDay - bookingDay.getDay() + 7) % 7));
+  }
+
+  const year = bookingDay.getFullYear();
+  const month = String(bookingDay.getMonth() + 1).padStart(2, '0');
+  const day = String(bookingDay.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function App() {
   const [tab, setTab] = useState<Tab>('home');
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [showAuth, setShowAuth] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [bookingAuthPending, setBookingAuthPending] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState<PackageId>('standard');
   const [vehicle, setVehicle] = useState('');
   const [registration, setRegistration] = useState('');
@@ -79,41 +101,202 @@ function App() {
   const [time, setTime] = useState('10:30');
   const [refreshment, setRefreshment] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [bookingReference, setBookingReference] = useState('');
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState('');
+  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [notice, setNotice] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true);
+        setShowAuth(true);
+        setBookingAuthPending(true);
+      }
+    });
+
+    void supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
+      if (!active) return;
+      setSession(currentSession);
+      if (currentSession) setTab('book');
+      setAuthLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setSession(null);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authLoading || !bookingAuthPending) return;
+    if (session) {
+      setTab('book');
+      setBookingAuthPending(false);
+    } else {
+      setShowAuth(true);
+    }
+  }, [authLoading, bookingAuthPending, session]);
 
   const currentPackage = packages.find(item => item.id === selectedPackage)!;
   const total = currentPackage.price + (refreshment ? 35 : 0);
   const stamps = confirmed ? 4 : 3;
 
-  const navItems: { id: Tab; label: string; icon: typeof House }[] = [
-    { id: 'home', label: 'Home', icon: House },
-    { id: 'book', label: 'Book a wash', icon: CalendarDays },
-    { id: 'track', label: 'Track wash', icon: CarFront },
-    { id: 'rewards', label: 'Rewards', icon: Gift },
-    { id: 'account', label: 'My account', icon: UserRound },
-  ];
-
-  const bookingRef = useMemo(() => 'CZ-' + String(4821), []);
+  const navItems: { id: Tab; label: string; icon: typeof House }[] = session
+    ? [
+        { id: 'book', label: 'Book a wash', icon: CalendarDays },
+        { id: 'account', label: 'Settings', icon: UserRound },
+      ]
+    : [
+        { id: 'home', label: 'Home', icon: House },
+        { id: 'book', label: 'Book a wash', icon: CalendarDays },
+        { id: 'track', label: 'Track wash', icon: CarFront },
+        { id: 'rewards', label: 'Rewards', icon: Gift },
+        { id: 'account', label: 'My account', icon: UserRound },
+      ];
 
   function showNotice(message: string) {
     setNotice(message);
     window.setTimeout(() => setNotice(''), 3200);
   }
 
-  function confirmBooking() {
+  async function finishAuthentication() {
+    if (!supabase) return;
+    const { data: { session: currentSession } } = await supabase.auth.getSession();
+    setSession(currentSession);
+    setRecoveryMode(false);
+    setShowAuth(false);
+    if (bookingAuthPending && currentSession) {
+      setTab('book');
+      setBookingAuthPending(false);
+    }
+  }
+
+  async function signOut() {
+    if (supabase) await supabase.auth.signOut({ scope: 'local' });
+    setSession(null);
+    setTab('home');
+    setConfirmed(false);
+    setBookingReference('');
+    showNotice('You have been signed out.');
+  }
+
+  async function confirmBooking() {
     if (!vehicle.trim() || !registration.trim()) {
       showNotice('Add your vehicle name and registration to continue.');
       return;
     }
-    setConfirmed(true);
-    setTab('track');
-    showNotice('Demo booking confirmed. No payment was processed.');
+
+    if (!session || !supabase) {
+      setBookingAuthPending(true);
+      setShowAuth(true);
+      return;
+    }
+
+    setBookingError('');
+    setBookingSubmitting(true);
+    try {
+      const { data, error } = await supabase
+        .from('bookings')
+        .insert({
+          service_slug: selectedPackage,
+          vehicle_name: vehicle.trim(),
+          registration_number: registration.trim().toUpperCase(),
+          preferred_date: dateForBookingChoice(date),
+          preferred_time: time,
+          refreshment_selected: refreshment,
+        })
+        .select('id')
+        .single();
+
+      if (error) throw error;
+      setBookingReference(`CZ-${data.id.slice(0, 8).toUpperCase()}`);
+      setConfirmed(true);
+      setTab('book');
+      showNotice('Your booking has been submitted.');
+    } catch (caught) {
+      console.error('Unable to submit booking:', caught);
+      setBookingError('Your booking could not be submitted. Please check your connection and try again.');
+    } finally {
+      setBookingSubmitting(false);
+    }
+  }
+
+  async function deleteAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDeleteError('');
+    if (!supabase || !session?.user.email) {
+      setDeleteError('Your account session is unavailable. Sign in again and retry.');
+      return;
+    }
+
+    setDeleteBusy(true);
+    try {
+      const { data: authData, error: reauthError } = await supabase.auth.signInWithPassword({
+        email: session.user.email,
+        password: deletePassword,
+      });
+      if (reauthError) throw reauthError;
+      if (!authData.session) throw new Error('Please sign in again before deleting your account.');
+
+      const { error: deleteErrorFromFunction } = await supabase.functions.invoke('delete-account', {
+        headers: { Authorization: `Bearer ${authData.session.access_token}` },
+      });
+      if (deleteErrorFromFunction) throw deleteErrorFromFunction;
+
+      await supabase.auth.signOut({ scope: 'local' });
+      setSession(null);
+      setTab('home');
+      setConfirmed(false);
+      setBookingReference('');
+      setDeleteAccountOpen(false);
+      setDeletePassword('');
+      showNotice('Your account and its booking records have been deleted.');
+    } catch (caught) {
+      setDeleteError(caught instanceof Error ? caught.message : 'Account deletion failed. Please try again.');
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
+
+  function cancelAccountDeletion() {
+    setDeleteAccountOpen(false);
+    setDeletePassword('');
+    setDeleteError('');
   }
 
   function openTab(next: Tab) {
-    setTab(next);
+    if (!session && (next === 'book' || next === 'account')) {
+      setMobileMenu(false);
+      setBookingAuthPending(true);
+      if (!authLoading) setShowAuth(true);
+      return;
+    }
+
+    const permittedTab = session && next !== 'book' && next !== 'account' ? 'book' : next;
+    setTab(permittedTab);
     setMobileMenu(false);
+  }
+
+  if (showAuth) {
+    return <AuthPage recoveryMode={recoveryMode} onAuthenticated={finishAuthentication} />;
   }
 
   return (
@@ -218,7 +401,7 @@ function App() {
               onClick={() => openTab('account')}
               aria-label="Open account"
             >
-              T
+              {session?.user.email?.slice(0, 1).toUpperCase() || 'T'}
             </button>
           </div>
         </header>
@@ -442,10 +625,10 @@ function App() {
               </p>
               {confirmed && (
                 <div className="inline-success">
-                  <Check size={17} /> You have a demo booking on your account.
-                  You can create another below.
+                  <Check size={17} /> Booking {bookingReference} is saved to your account. You can submit another below.
                 </div>
               )}
+              {bookingError && <div className="booking-submit-error" role="alert">{bookingError}</div>}
               <div className="booking-layout">
                 <div className="booking-main">
                   <div className="form-section">
@@ -618,12 +801,12 @@ function App() {
                   <button
                     className="button button-primary full-button"
                     onClick={confirmBooking}
+                    disabled={bookingSubmitting}
                   >
-                    Confirm demo booking <ArrowRight size={16} />
+                    {bookingSubmitting ? 'Submitting…' : 'Submit booking'} <ArrowRight size={16} />
                   </button>
                   <div className="demo-note">
-                    <ShieldCheck size={15} /> Frontend preview only. No payment
-                    will be taken.
+                    <ShieldCheck size={15} /> Booking details are saved to your account. No payment will be taken.
                   </div>
                   <div className="summary-location">
                     <MapPin size={15} /> Chill Zone · Ga-Rankuwa
@@ -646,7 +829,7 @@ function App() {
                 <div className="tracking-top">
                   <div>
                     <span className="eyebrow">BOOKING REFERENCE</span>
-                    <h2>{confirmed ? bookingRef : 'CZ-4821'}</h2>
+                    <h2>{confirmed ? bookingReference : 'CZ-4821'}</h2>
                   </div>
                   <span className="demo-status">
                     <i /> DEMO STATUS
@@ -846,111 +1029,59 @@ function App() {
 
           {tab === 'account' && (
             <section className="page-content narrow-content">
-              <div className="eyebrow">THE DETAILS THAT MAKE IT YOURS</div>
+              <div className="eyebrow">ACCOUNT SETTINGS</div>
               <h1>
-                Your <em>account.</em>
+                Your <em>settings.</em>
               </h1>
-              <p className="subheading">
-                Keep your vehicles and visit preferences in one place.
-              </p>
+              <p className="subheading">Manage your booking account and sign-in details.</p>
               <div className="profile-card">
-                <div className="profile-avatar">T</div>
+                <div className="profile-avatar">{session?.user.email?.slice(0, 1).toUpperCase() || 'C'}</div>
                 <div>
-                  <h2>Welcome, Customer</h2>
-                  <p>Customer profile preview</p>
+                  <h2>Your Chill Zone account</h2>
+                  <p>{session?.user.email}</p>
                 </div>
                 <span className="verified-label">
-                  <ShieldCheck size={14} /> DEMO
+                  <ShieldCheck size={14} /> SIGNED IN
                 </span>
+                <button className="profile-signout" onClick={signOut}>
+                  <LogOut size={15} /> Sign out
+                </button>
               </div>
               <div className="account-section">
-                <h3>
-                  My vehicles{' '}
-                  <button
-                    className="text-link"
-                    onClick={() =>
-                      showNotice(
-                        'Vehicle management will be available in the connected version.'
-                      )
-                    }
-                  >
-                    Manage
+                <h3>Booking access</h3>
+                <p>Your customer account can submit wash bookings and view its own booking records.</p>
+              </div>
+
+              <div className="account-section account-danger">
+                <h3>Delete account</h3>
+                <p>Deleting your account permanently removes your profile and all wash bookings linked to it.</p>
+                {!deleteAccountOpen ? (
+                  <button className="danger-button" onClick={() => setDeleteAccountOpen(true)}>
+                    Delete my account
                   </button>
-                </h3>
-                <div className="account-row">
-                  <span className="account-icon">
-                    <CarFront size={20} />
-                  </span>
-                  <span>
-                    <strong>Toyota Corolla</strong>
-                    <small>GP 123 456 · Default vehicle</small>
-                  </span>
-                  <ChevronRight size={17} />
-                </div>
-                <button
-                  className="add-vehicle"
-                  onClick={() =>
-                    showNotice(
-                      'Add vehicle will be connected in the next stage.'
-                    )
-                  }
-                >
-                  <Plus size={16} /> Add another vehicle
-                </button>
-              </div>
-              <div className="account-section">
-                <h3>Preferences</h3>
-                <button
-                  className="account-row"
-                  onClick={() =>
-                    showNotice(
-                      'Notification preferences will be available when messaging is connected.'
-                    )
-                  }
-                >
-                  <span className="account-icon">
-                    <Bell size={19} />
-                  </span>
-                  <span>
-                    <strong>Notifications</strong>
-                    <small>Booking and reward updates</small>
-                  </span>
-                  <ChevronRight size={17} />
-                </button>
-                <button
-                  className="account-row"
-                  onClick={() =>
-                    showNotice(
-                      'Payment methods will be connected in the integration phase.'
-                    )
-                  }
-                >
-                  <span className="account-icon">
-                    <Wallet size={19} />
-                  </span>
-                  <span>
-                    <strong>Payment methods</strong>
-                    <small>Manage your preferred way to pay</small>
-                  </span>
-                  <ChevronRight size={17} />
-                </button>
-                <button
-                  className="account-row"
-                  onClick={() =>
-                    showNotice(
-                      'Visit history is shown in your booking and rewards activity.'
-                    )
-                  }
-                >
-                  <span className="account-icon">
-                    <Receipt size={19} />
-                  </span>
-                  <span>
-                    <strong>Visit history</strong>
-                    <small>Your previous washes and receipts</small>
-                  </span>
-                  <ChevronRight size={17} />
-                </button>
+                ) : (
+                  <form className="delete-account-form" onSubmit={deleteAccount}>
+                    <label>
+                      Confirm your password
+                      <input
+                        type="password"
+                        autoComplete="current-password"
+                        value={deletePassword}
+                        onChange={event => setDeletePassword(event.target.value)}
+                        required
+                      />
+                    </label>
+                    {deleteError && <p className="delete-account-error" role="alert">{deleteError}</p>}
+                    <div className="delete-account-actions">
+                      <button type="button" className="secondary-button" onClick={cancelAccountDeletion} disabled={deleteBusy}>
+                        Cancel
+                      </button>
+                      <button type="submit" className="danger-button" disabled={deleteBusy}>
+                        {deleteBusy ? 'Deleting…' : 'Confirm permanent deletion'}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             </section>
           )}

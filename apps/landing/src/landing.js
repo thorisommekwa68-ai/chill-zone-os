@@ -123,15 +123,6 @@ function formatEventDate(event) {
 function setImageSource(image, media) {
   const imageUrl = getPublicImageUrl(media.image_path);
   if (!imageUrl) return;
-
-  image.addEventListener(
-    'error',
-    () => {
-      image.hidden = true;
-      image.removeAttribute('src');
-    },
-    { once: true },
-  );
   image.src = imageUrl;
   image.alt = media.alt_text || '';
   if (/^[\w% .-]+$/.test(media.object_position || '')) {
@@ -155,7 +146,7 @@ async function loadMedia() {
   });
 
   if (mediaByKey.size) clearStatus(mediaStatus);
-  else setStatus(mediaStatus, 'Chill Zone photography will appear here as images are published.');
+  else clearStatus(mediaStatus);
 }
 
 function openDetails({ eyebrow, title, description, meta, imagePath, imageAlt, actionLabel, actionUrl }) {
@@ -411,13 +402,26 @@ async function withContentState(statusElement, contentLabel, loader) {
 
 function initializeMedia() {
   document.querySelectorAll('[data-media-key]').forEach(image => {
+    image.dataset.fallbackSrc = image.getAttribute('src') || '';
+    image.dataset.fallbackAlt = image.alt;
+    image.dataset.fallbackPosition = image.style.objectPosition;
     image.addEventListener(
       'error',
       () => {
+        const fallbackSrc = image.dataset.fallbackSrc;
+        const fallbackUrl = fallbackSrc ? new URL(fallbackSrc, document.baseURI).href : '';
+
+        if (fallbackUrl && image.src !== fallbackUrl) {
+          image.src = fallbackUrl;
+          image.alt = image.dataset.fallbackAlt || '';
+          image.style.objectPosition = image.dataset.fallbackPosition || '';
+          image.hidden = false;
+          return;
+        }
+
         image.hidden = true;
         image.removeAttribute('src');
       },
-      { once: true },
     );
   });
 }
@@ -441,7 +445,7 @@ function initialize() {
   if (!isSupabaseConfigured) {
     setStatus(foodStatus, 'The menu will appear here once the Supabase connection is configured.');
     setStatus(eventsStatus, 'Upcoming events will appear here once the Supabase connection is configured.');
-    setStatus(mediaStatus, 'Chill Zone photography will appear here once images are published.');
+    clearStatus(mediaStatus);
     return;
   }
 

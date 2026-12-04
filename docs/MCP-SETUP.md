@@ -16,3 +16,9 @@ The current environment has Node.js 24. These definitions are project-local and 
 The GitHub server definition is commented out in `.codex/config.toml`, so it is not enabled until authentication is available. If needed, uncomment it and provide `GITHUB_PAT_TOKEN` to the Codex process through a local environment variable or secret manager. Do not create a token for this project, paste one into chat, add one to TOML, or commit one to Git. GitHub documents the remote endpoint and Codex environment-variable setting in its [Codex installation guide](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-codex.md).
 
 The application itself remains mock-data-only and has no Supabase SDK, database connection, or payment integration. No database mutations, SQL, or migrations were run while configuring this MCP server.
+
+## VS Code MCP setup
+
+The workspace root [`.mcp.json`](../.mcp.json) configures the hosted Supabase and GitHub MCP servers plus the local Playwright MCP server for VS Code. Supabase is intentionally limited to read-only mode and is not pinned to a project; authenticate and choose a project in VS Code when prompted. GitHub uses its hosted OAuth endpoint, so do not add a PAT to this file.
+
+Open the workspace in VS Code 1.101 or newer, trust the workspace, then use **MCP: List Servers** from the Command Palette to start each server. Choose **Authenticate** for Supabase and GitHub when prompted. Playwright starts locally through `npx` and requires Node.js 20 or newer. If the servers do not appear after editing, reload the VS Code window and list servers again.
