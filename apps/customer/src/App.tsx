@@ -142,7 +142,7 @@ function App() {
   useEffect(() => {
     const policyNotice = policyNoticeRef.current;
     if (!policyNotice) return;
-    if (!policyNotice.open) policyNotice.show();
+    if (!policyNotice.open) policyNotice.showModal();
 
     function loadPreferences() {
       try {
@@ -161,7 +161,7 @@ function App() {
       if (!event.persisted) return;
       loadPreferences();
       setEditingCookieSettings(false);
-      if (!policyNotice.open) policyNotice.show();
+      if (!policyNotice.open) policyNotice.showModal();
     };
     window.addEventListener('pageshow', reopenOnHistoryNavigation);
     return () => window.removeEventListener('pageshow', reopenOnHistoryNavigation);
@@ -376,7 +376,7 @@ function App() {
     setPendingCookiePreferences(cookiePreferences);
     setEditingCookieSettings(true);
     const policyNotice = policyNoticeRef.current;
-    if (policyNotice && !policyNotice.open) policyNotice.show();
+    if (policyNotice && !policyNotice.open) policyNotice.showModal();
   }
 
   return (
