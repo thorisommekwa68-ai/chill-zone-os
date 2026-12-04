@@ -47,6 +47,7 @@
           <a href="#home">Home</a>
           <a href="#services">Our Services</a>
           <a href="#experience">Experience</a>
+          <a href="#food">Food &amp; Refreshments</a>
           <a href="#reviews">Reviews</a>
           <a href="#events">Events</a>
           <a href="#contact">Contact</a>
@@ -59,8 +60,10 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-image">
           <img
-            src="https://images.pexels.com/photos/6873181/pexels-photo-6873181.jpeg"
-            alt="A person power washing a black car covered in soap and water spray"
+            class="managed-media"
+            data-media-key="hero"
+            alt=""
+            hidden
             fetchpriority="high"
           />
         </div>
@@ -94,8 +97,9 @@
           </div>
           <img
             class="about-image"
-            src="https://images.pexels.com/photos/29504461/pexels-photo-29504461.jpeg"
-            alt="Professional cleaning a white car with foam in an auto garage"
+            data-media-key="about"
+            alt=""
+            hidden
             loading="lazy"
             decoding="async"
           />
@@ -111,28 +115,28 @@
           </div>
           <div class="service-grid">
             <article class="service-card">
-              <img src="https://images.pexels.com/photos/5233271/pexels-photo-5233271.jpeg" alt="A car being washed with soap at a car wash service" loading="lazy" decoding="async" />
+              <img class="managed-media" data-media-key="service-express-exterior" alt="" hidden loading="lazy" decoding="async" />
               <div class="service-copy">
                 <div class="service-title-row"><h3>Express Exterior</h3><span class="price">R60</span></div>
                 <p>A quick exterior refresh.</p>
               </div>
             </article>
             <article class="service-card">
-              <img src="https://images.pexels.com/photos/14023349/pexels-photo-14023349.jpeg" alt="A black car being cleaned with a power spray outdoors" loading="lazy" decoding="async" />
+              <img class="managed-media" data-media-key="service-standard-wash" alt="" hidden loading="lazy" decoding="async" />
               <div class="service-copy">
                 <div class="service-title-row"><h3>Standard Wash</h3><span class="price">R90</span></div>
                 <p>An everyday clean to keep your ride looking fresh.</p>
               </div>
             </article>
             <article class="service-card">
-              <img src="https://images.pexels.com/photos/6872172/pexels-photo-6872172.jpeg" alt="Close-up of a car being meticulously washed with soap" loading="lazy" decoding="async" />
+              <img class="managed-media" data-media-key="service-full-valet" alt="" hidden loading="lazy" decoding="async" />
               <div class="service-copy">
                 <div class="service-title-row"><h3>Full Valet</h3><span class="price">R180</span></div>
                 <p>A more complete clean inside and out.</p>
               </div>
             </article>
             <article class="service-card">
-              <img src="https://images.pexels.com/photos/32081747/pexels-photo-32081747.jpeg" alt="Raindrops and reflections on a sleek metallic car surface" loading="lazy" decoding="async" />
+              <img class="managed-media" data-media-key="service-premium-detail" alt="" hidden loading="lazy" decoding="async" />
               <div class="service-copy">
                 <div class="service-title-row"><h3>Premium Detail</h3><span class="price">R280</span></div>
                 <p>A premium detailing experience.</p>
@@ -154,11 +158,11 @@
             <p>A fresh ride is only part of the experience. Discover the atmosphere, the people and the little extras that make a visit to Chill Zone worthwhile.</p>
           </div>
           <div class="experience-grid">
-            <img class="experience-main-image" src="https://images.pexels.com/photos/28995189/pexels-photo-28995189.jpeg" alt="Premium SUV being cleaned with foamy soap in a detailing facility" loading="lazy" decoding="async" />
-            <img class="experience-detail-image" src="https://images.pexels.com/photos/4870737/pexels-photo-4870737.jpeg" alt="Soap suds on a car side mirror during a wash" loading="lazy" decoding="async" />
+            <img class="experience-main-image managed-media" data-media-key="experience-main" alt="" hidden loading="lazy" decoding="async" />
+            <img class="experience-detail-image managed-media" data-media-key="experience-detail" alt="" hidden loading="lazy" decoding="async" />
             <div class="experience-note"><span>CLEAN CARS.</span><span>GOOD VIBES.</span></div>
           </div>
-          <p class="image-note">Photography is illustrative and can be replaced with Chill Zone imagery.</p>
+          <p class="image-note content-state" id="media-status" role="status" aria-live="polite">Chill Zone photography is loading…</p>
         </div>
       </section>
 
@@ -167,25 +171,14 @@
           <div class="section-heading">
             <p class="kicker">03 / STAY A LITTLE LONGER</p>
             <h2 id="food-title">GOOD FOOD. GOOD COMPANY. GOOD VIBES.</h2>
-            <p>Why rush off? Take a moment to enjoy the food and refreshments envisioned for the Chill Zone experience while your vehicle gets the care it deserves.</p>
+            <p>Take a moment to enjoy the food and refreshments available while your vehicle gets the care it deserves.</p>
           </div>
-          <div class="food-grid">
-            <article class="food-card">
-              <img src="https://images.pexels.com/photos/15801049/pexels-photo-15801049.jpeg" alt="Illustrative outdoor café scene with coffee and croissants" loading="lazy" decoding="async" />
-              <div class="food-copy"><p class="card-label">MENU PLACEHOLDER</p><h3>Food</h3><p>[Item name] · [Short description] · [Price]</p></div>
-            </article>
-            <article class="food-card">
-              <img src="https://images.pexels.com/photos/17637520/pexels-photo-17637520.jpeg" alt="Illustrative chilled drinks with ice cubes on a table" loading="lazy" decoding="async" />
-              <div class="food-copy"><p class="card-label">MENU PLACEHOLDER</p><h3>Refreshments</h3><p>[Item name] · [Short description] · [Price]</p></div>
-            </article>
-            <article class="food-card">
-              <img src="https://images.pexels.com/photos/13790299/pexels-photo-13790299.jpeg" alt="Illustrative image of friends chatting at an outdoor café" loading="lazy" decoding="async" />
-              <div class="food-copy"><p class="card-label">IMAGE PLACEHOLDER</p><h3>The Chill Experience</h3><p>[Add approved description of the space and atmosphere.]</p></div>
-            </article>
-          </div>
+          <div class="content-filters" id="food-filters" role="group" aria-label="Filter the menu" hidden></div>
+          <div class="food-grid" id="food-grid"></div>
+          <p class="content-state" id="food-status" role="status" aria-live="polite">Checking the menu…</p>
           <div class="section-action">
-            <a class="button button-ink" href="#contact">COME THROUGH &amp; ENJOY <span aria-hidden="true">↗</span></a>
-            <p>Menu items, prices and on-site availability are not confirmed. Replace these clearly marked fields with approved details before publishing.</p>
+            <a class="button button-ink" href="https://chill-zone-customer-n053kz.v2.appdeploy.ai/">BOOK YOUR WASH <span aria-hidden="true">↗</span></a>
+            <p>Menu items, prices and availability are kept up to date by the Chill Zone team.</p>
           </div>
         </div>
       </section>
@@ -194,24 +187,12 @@
         <div class="wrap">
           <div class="section-heading">
             <p class="kicker">04 / EVENTS &amp; COMMUNITY</p>
-            <h2 id="events-title">THERE'S ALWAYS SOMETHING HAPPENING.</h2>
-            <p>More than a clean car. This is the space for moments, meet-ups and experiences at Chill Zone.</p>
+            <h2 id="events-title">GOOD TIMES, ON THE CALENDAR.</h2>
+            <p>Find the latest gatherings and community moments hosted at Chill Zone.</p>
           </div>
-          <div class="events-grid">
-            <article class="event-card">
-              <img src="https://images.pexels.com/photos/24864209/pexels-photo-24864209.jpeg" alt="Illustrative outdoor gathering with lights and a crowd at dusk" loading="lazy" decoding="async" />
-              <div class="event-copy"><p class="card-label">NOT SCHEDULED · PLACEHOLDER</p><h3>Featured event</h3><p>[Event title] · [Short description]</p><div class="event-meta"><span>[Date] · [Time]</span><span>[Status] · [Optional event link]</span></div></div>
-            </article>
-            <article class="event-card">
-              <img src="https://images.pexels.com/photos/9124752/pexels-photo-9124752.jpeg" alt="Illustrative outdoor evening group conversation" loading="lazy" decoding="async" />
-              <div class="event-copy"><p class="card-label">NOT SCHEDULED · PLACEHOLDER</p><h3>Upcoming events</h3><p>[Event title] · [Short description]</p><div class="event-meta"><span>[Date] · [Time]</span><span>[Status] · [Optional event link]</span></div></div>
-            </article>
-            <article class="event-card">
-              <img src="https://images.pexels.com/photos/11220092/pexels-photo-11220092.jpeg" alt="Illustrative group gathering at an outdoor night festival" loading="lazy" decoding="async" />
-              <div class="event-copy"><p class="card-label">GALLERY PLACEHOLDER</p><h3>Past event gallery</h3><p>[Approved event title] · [Gallery description]</p><div class="event-meta"><span>[Date] · [Time]</span><span>[Status] · [Optional gallery link]</span></div></div>
-            </article>
-          </div>
-          <p class="section-note">No event dates or schedules have been supplied. These are editable layout examples, not event announcements.</p>
+          <div class="content-filters" id="event-filters" role="group" aria-label="Filter events" hidden></div>
+          <div class="events-grid" id="events-grid"></div>
+          <p class="content-state" id="events-status" role="status" aria-live="polite">Checking upcoming events…</p>
         </div>
       </section>
 
@@ -220,14 +201,9 @@
           <div class="section-heading">
             <p class="kicker">05 / CUSTOMER VOICES</p>
             <h2 id="reviews-title">DON'T JUST TAKE OUR WORD FOR IT.</h2>
-            <p>See what customers have to say when approved reviews are available.</p>
+            <p>We’re making space for verified words from the Chill Zone community.</p>
           </div>
-          <div class="reviews-grid">
-            <article class="review-card"><p class="card-label">REVIEW PLACEHOLDER</p><blockquote>[Add an approved customer review here.]</blockquote><p class="review-credit">[Approved display name] · [Verified rating] · [Optional date]</p></article>
-            <article class="review-card"><p class="card-label">REVIEW PLACEHOLDER</p><blockquote>[Add an approved customer review here.]</blockquote><p class="review-credit">[Approved display name] · [Verified rating] · [Optional date]</p></article>
-            <article class="review-card"><p class="card-label">REVIEW PLACEHOLDER</p><blockquote>[Add an approved customer review here.]</blockquote><p class="review-credit">[Approved display name] · [Verified rating] · [Optional date]</p></article>
-          </div>
-          <p class="section-note">[Add verified Google Reviews URL when available.] Ratings and testimonials are intentionally not displayed until verified.</p>
+          <p class="section-note">Verified reviews will appear here once they are ready to share.</p>
         </div>
       </section>
 
@@ -240,12 +216,11 @@
 
       <section class="section contact" id="contact" aria-labelledby="contact-title">
         <div class="wrap contact-grid">
-          <div class="contact-copy"><p class="kicker">06 / FIND US</p><h2 id="contact-title">COME THROUGH.</h2><p>Want to visit or get in touch? The details below are ready for confirmed Chill Zone information.</p><p class="section-note">Replace placeholders with verified details before publishing. No location or contact destination has been assumed.</p></div>
+          <div class="contact-copy"><p class="kicker">06 / FIND US</p><h2 id="contact-title">COME THROUGH.</h2><p>Ready for a fresh ride? Choose your wash and book a visit with the Chill Zone team.</p><a class="button button-gold" href="https://chill-zone-customer-n053kz.v2.appdeploy.ai/">BOOK YOUR WASH <span aria-hidden="true">↗</span></a></div>
           <dl class="contact-details">
-            <div><dt>Find us</dt><dd>[Physical address] · [Google Maps location URL]</dd></div>
-            <div><dt>Opening hours</dt><dd>[Confirmed operating hours]</dd></div>
-            <div><dt>Call or message</dt><dd>[Telephone number] · [WhatsApp contact]</dd></div>
-            <div><dt>Follow along</dt><dd>[Verified social media links]</dd></div>
+            <div><dt>Wash packages</dt><dd>Compare services and prices in the booking experience.</dd></div>
+            <div><dt>Food &amp; events</dt><dd>Published menu items and event details appear above as they are announced.</dd></div>
+            <div><dt>Keep it fresh</dt><dd>Visit us for car care, good company and a little time to chill.</dd></div>
           </dl>
         </div>
       </section>
@@ -253,14 +228,26 @@
 
     <footer class="site-footer">
       <div class="wrap footer-grid">
-        <div class="footer-brand"><a class="brand" href="#home">CHILL ZONE</a><p>Clean cars. Good vibes. Better experiences.</p><p>[Contact details] · [Social media links]</p></div>
+        <div class="footer-brand"><a class="brand" href="#home">CHILL ZONE</a><p>Clean cars. Good vibes. Better experiences.</p><p>Come in for a clean. Stay for the chill.</p></div>
         <nav class="footer-nav" aria-label="Footer navigation">
           <a href="#home">Home</a><a href="#services">Our Services</a><a href="#experience">Experience</a><a href="#food">Food &amp; Refreshments</a><a href="#events">Events</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a>
         </nav>
         <a class="button button-gold footer-book" href="https://chill-zone-customer-n053kz.v2.appdeploy.ai/">BOOK YOUR WASH <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="wrap copyright">© 2026 Chill Zone Car Wash. All rights reserved. Illustrative photography; replace with approved brand imagery.</div>
+      <div class="wrap copyright">© <span id="copyright-year"></span> Chill Zone Car Wash. All rights reserved.</div>
     </footer>
+
+    <dialog class="content-dialog" id="content-dialog" aria-labelledby="content-dialog-title">
+      <button class="dialog-close" type="button" data-dialog-close aria-label="Close details">×</button>
+      <div class="dialog-image-frame" data-dialog-image></div>
+      <div class="dialog-copy">
+        <p class="card-label" data-dialog-eyebrow></p>
+        <h2 id="content-dialog-title" data-dialog-title></h2>
+        <p class="content-description" data-dialog-description></p>
+        <p class="dialog-meta" data-dialog-meta hidden></p>
+        <a class="button button-gold" data-dialog-action hidden target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </dialog>
 
     <script>
       const menuToggle = document.querySelector('#menu-toggle');
@@ -283,5 +270,6 @@
         if (event.key === 'Escape') setMenuOpen(false);
       });
     </script>
+    <script type="module" src="./src/landing.js"></script>
   </body>
 </html>

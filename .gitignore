@@ -3,6 +3,8 @@ node_modules/
 dist/
 **/dist/
 .wrangler/
+supabase/.branches/
+supabase/.temp/
 .env
 .env.*
 !.env.example

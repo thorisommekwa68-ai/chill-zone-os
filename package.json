@@ -4,18 +4,21 @@
   "version": "1.0.0",
   "workspaces": [
     "apps/customer",
-    "apps/admin"
+    "apps/admin",
+    "apps/landing"
   ],
   "scripts": {
     "dev:customer": "npm run dev --workspace @chill-zone/customer",
     "dev:admin": "npm run dev --workspace @chill-zone/admin",
+    "dev:landing": "npm run dev --workspace @chill-zone/landing",
     "dev:all": "concurrently --kill-others --names customer,admin \"npm run dev:customer\" \"npm run dev:admin\"",
     "build:customer": "npm run build --workspace @chill-zone/customer",
     "build:admin": "npm run build --workspace @chill-zone/admin",
-    "build:landing": "node apps/landing/build.mjs",
+    "build:landing": "npm run build --workspace @chill-zone/landing",
     "build": "npm run build:customer && npm run build:admin",
     "preview:customer": "npm run preview --workspace @chill-zone/customer",
-    "preview:admin": "npm run preview --workspace @chill-zone/admin"
+    "preview:admin": "npm run preview --workspace @chill-zone/admin",
+    "preview:landing": "npm run preview --workspace @chill-zone/landing"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
