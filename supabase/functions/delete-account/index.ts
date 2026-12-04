@@ -32,7 +32,7 @@ Deno.serve(async request => {
   const adminApiKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_SECRET_KEY');
   if (!supabaseUrl || !publicApiKey || !adminApiKey) {
     console.error('The delete-account function is missing Supabase server credentials.');
-    return jsonResponse({ error: 'Account deletion is not configured. Contact Chill Zone support.' }, 500);
+    return jsonResponse({ error: 'Account deletion is not configured. Contact Wash Hub support.' }, 500);
   }
 
   const authClient = createClient(supabaseUrl, publicApiKey, {
@@ -73,7 +73,7 @@ Deno.serve(async request => {
   const { error: deletionError } = await adminClient.auth.admin.deleteUser(userId, false);
   if (deletionError) {
     console.error('Supabase Auth rejected customer deletion:', deletionError.message);
-    return jsonResponse({ error: 'The account could not be deleted. Please contact Chill Zone support.' }, 500);
+    return jsonResponse({ error: 'The account could not be deleted. Please contact Wash Hub support.' }, 500);
   }
 
   return jsonResponse({ deleted: true }, 200);

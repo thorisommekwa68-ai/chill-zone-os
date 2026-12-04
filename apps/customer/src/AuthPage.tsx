@@ -89,9 +89,9 @@ export default function AuthPage({ recoveryMode, onAuthenticated }: AuthPageProp
   return (
     <main className="auth-page customer-auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
-        <a className="auth-brand" href="/" aria-label="Chill Zone home">
+        <a className="auth-brand" href="/" aria-label="Wash Hub home">
           <span className="auth-brand-mark"><Waves size={20} /></span>
-          <span><strong>CHILL ZONE</strong><small>CAR WASH &amp; MORE</small></span>
+          <span><strong>WASH HUB</strong><small>CAR WASH &amp; MORE</small></span>
         </a>
 
         <p className="auth-eyebrow">YOUR CAR. OUR CARE.</p>
@@ -156,7 +156,7 @@ export default function AuthPage({ recoveryMode, onAuthenticated }: AuthPageProp
             {mode === 'signin' && (
               <>
                 <button type="button" onClick={() => changeMode('forgot')}>Forgot password?</button>
-                <p>New to Chill Zone? <button type="button" onClick={() => changeMode('signup')}>Create an account</button></p>
+                <p>New to Wash Hub? <button type="button" onClick={() => changeMode('signup')}>Create an account</button></p>
               </>
             )}
             {mode === 'signup' && <p>Already have an account? <button type="button" onClick={() => changeMode('signin')}>Sign in</button></p>}

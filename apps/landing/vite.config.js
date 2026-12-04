@@ -7,7 +7,7 @@ const appDirectory = fileURLToPath(new URL('.', import.meta.url));
 
 function copyLandingToSiteRoot() {
   return {
-    name: 'chill-zone-landing-root-entry',
+    name: 'wash-hub-landing-root-entry',
     apply: 'build',
     async closeBundle() {
       const outputDirectory = resolve(appDirectory, 'dist');

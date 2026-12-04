@@ -28,7 +28,7 @@ type PackageId = 'express' | 'standard' | 'full' | 'premium';
 type CookiePreferences = { analytics: boolean; marketing: boolean };
 
 const defaultCookiePreferences: CookiePreferences = { analytics: false, marketing: false };
-const cookiePreferencesStorageKey = 'chill-zone-cookie-preferences';
+const cookiePreferencesStorageKey = 'wash-hub-cookie-preferences';
 
 function readCookiePreferences(): CookiePreferences {
   const saved = window.localStorage.getItem(cookiePreferencesStorageKey);
@@ -441,7 +441,7 @@ function App() {
         <div className="brand-lockup">
           <div className="brand-mark">CZ</div>
           <div>
-            <div className="brand-name">CHILL ZONE</div>
+            <div className="brand-name">WASH HUB</div>
             <div className="brand-caption">CAR WASH & MORE</div>
           </div>
           <button
@@ -512,7 +512,7 @@ function App() {
             <Menu size={21} />
           </button>
           <div className="breadcrumb">
-            MY CHILL ZONE <span>/</span>{' '}
+            MY WASH HUB <span>/</span>{' '}
             <strong>
               {navItems.find(item => item.id === tab)?.label.toUpperCase()}
             </strong>
@@ -520,7 +520,7 @@ function App() {
           <div className="top-actions">
             <button
               className="location-pill"
-              onClick={() => showNotice('Chill Zone · Ga-Rankuwa, Gauteng')}
+              onClick={() => showNotice('Wash Hub · Ga-Rankuwa, Gauteng')}
             >
               <MapPin size={15} /> Ga-Rankuwa
             </button>
@@ -562,7 +562,7 @@ function App() {
 
               <div className="hero-card">
                 <div className="hero-copy">
-                  <span className="hero-kicker">THE CHILL ZONE EXPERIENCE</span>
+                  <span className="hero-kicker">THE WASH HUB EXPERIENCE</span>
                   <h2>
                     Come in dusty.
                     <br />
@@ -945,7 +945,7 @@ function App() {
                     <ShieldCheck size={15} /> Booking details are saved to your account. No payment will be taken.
                   </div>
                   <div className="summary-location">
-                    <MapPin size={15} /> Chill Zone · Ga-Rankuwa
+                    <MapPin size={15} /> Wash Hub · Ga-Rankuwa
                   </div>
                 </aside>
               </div>
@@ -1002,7 +1002,7 @@ function App() {
                       <Check size={15} />
                     </span>
                     <div>
-                      <strong>Arrived at Chill Zone</strong>
+                      <strong>Arrived at Wash Hub</strong>
                       <small>Check-in completed.</small>
                     </div>
                     <time>10:02</time>
@@ -1079,7 +1079,7 @@ function App() {
               <div className="loyalty-card">
                 <div className="loyalty-top">
                   <div>
-                    <span>CHILL ZONE REWARDS</span>
+                    <span>WASH HUB REWARDS</span>
                     <h2>Wash. Earn. Repeat.</h2>
                   </div>
                   <Gift size={34} />
@@ -1173,7 +1173,7 @@ function App() {
               <div className="profile-card">
                 <div className="profile-avatar">{session?.user.email?.slice(0, 1).toUpperCase() || 'C'}</div>
                 <div>
-                  <h2>Your Chill Zone account</h2>
+                  <h2>Your Wash Hub account</h2>
                   <p>{session?.user.email}</p>
                 </div>
                 <span className="verified-label">
@@ -1224,7 +1224,7 @@ function App() {
         </div>
         <footer className="footer">
           <span>
-            CHILL ZONE <i>·</i> YOUR CAR. OUR CARE.
+            WASH HUB <i>·</i> YOUR CAR. OUR CARE.
           </span>
           <span>
             Powered by <strong>Aqua Capricorn Creatives</strong>

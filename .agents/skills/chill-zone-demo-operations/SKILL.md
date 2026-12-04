@@ -1,11 +1,11 @@
 ---
-name: chill-zone-demo-operations
-description: Start, debug, verify, and build the Chill Zone customer and admin demo apps while preserving their mock data and separate deployment targets.
+name: wash-hub-demo-operations
+description: Start, debug, verify, and build the Wash Hub customer and admin demo apps while preserving their mock data and separate deployment targets.
 ---
 
-# Chill Zone demo operations
+# Wash Hub demo operations
 
-Use this skill when working on local development, troubleshooting, verification, or builds for the Chill Zone Car Wash interfaces.
+Use this skill when working on local development, troubleshooting, verification, or builds for the Wash Hub Car Wash interfaces.
 
 ## Applications
 

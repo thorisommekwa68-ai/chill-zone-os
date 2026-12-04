@@ -1,4 +1,4 @@
-# Chill Zone Car Wash project guidance
+# Wash Hub Car Wash project guidance
 
 ## Architecture
 

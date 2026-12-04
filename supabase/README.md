@@ -45,7 +45,7 @@ The core-admin email is promoted only after Supabase confirms ownership of that 
 ### Role and database rules
 
 - New Auth users receive the `customer` role. Customers cannot set or change their role.
-- `neweratechnologyaxis@gmail.com` receives the protected `super_admin` role after its email is confirmed. It can read and manage service, booking, and landing-content records, read customer profiles, and is the only role allowed to assign `admin` roles through `public.assign_chill_zone_role(target_user_id, requested_role)`.
+- `neweratechnologyaxis@gmail.com` receives the protected `super_admin` role after its email is confirmed. It can read and manage service, booking, and landing-content records, read customer profiles, and is the only role allowed to assign `admin` roles through `public.assign_wash_hub_role(target_user_id, requested_role)`.
 - Admins can manage service and landing content, review all bookings and update booking status.
 - Customers can read available wash services and their own bookings, and submit bookings for their own account. They cannot update or delete submitted bookings or edit profiles, roles, prices, statuses, or other customers' records.
 - Booking prices and status are set by a database trigger. The customer app submits the selected service and booking details; the database calculates the amount from `wash_services`.

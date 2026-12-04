@@ -7,7 +7,7 @@ alter table public.profiles
   add constraint profiles_role_check
   check (role in ('customer', 'admin', 'super_admin'));
 
-create or replace function public.is_chill_zone_admin()
+create or replace function public.is_wash_hub_admin()
 returns boolean
 language sql
 stable
@@ -22,7 +22,7 @@ as $$
   );
 $$;
 
-create or replace function public.is_chill_zone_super_admin()
+create or replace function public.is_wash_hub_super_admin()
 returns boolean
 language sql
 stable
@@ -37,16 +37,16 @@ as $$
   );
 $$;
 
-revoke all on function public.is_chill_zone_admin() from public, anon;
-revoke all on function public.is_chill_zone_super_admin() from public, anon;
-grant execute on function public.is_chill_zone_admin() to authenticated;
-grant execute on function public.is_chill_zone_super_admin() to authenticated;
+revoke all on function public.is_wash_hub_admin() from public, anon;
+revoke all on function public.is_wash_hub_super_admin() from public, anon;
+grant execute on function public.is_wash_hub_admin() to authenticated;
+grant execute on function public.is_wash_hub_super_admin() to authenticated;
 
 drop policy if exists "Users can update their own name" on public.profiles;
 revoke update on table public.profiles from anon, authenticated;
 revoke update (full_name) on table public.profiles from authenticated;
 
-create or replace function public.assign_chill_zone_role(
+create or replace function public.assign_wash_hub_role(
   target_user_id uuid,
   requested_role text
 )
@@ -56,7 +56,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not public.is_chill_zone_super_admin() then
+  if not public.is_wash_hub_super_admin() then
     raise exception 'Only the core administrator can assign account roles.';
   end if;
 
@@ -80,16 +80,16 @@ begin
 end;
 $$;
 
-revoke all on function public.assign_chill_zone_role(uuid, text) from public, anon;
-grant execute on function public.assign_chill_zone_role(uuid, text) to authenticated;
+revoke all on function public.assign_wash_hub_role(uuid, text) from public, anon;
+grant execute on function public.assign_wash_hub_role(uuid, text) to authenticated;
 
 create policy "Admins can read all profiles"
   on public.profiles
   for select
   to authenticated
-  using ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()));
 
-create or replace function public.chill_zone_create_profile_for_auth_user()
+create or replace function public.wash_hub_create_profile_for_auth_user()
 returns trigger
 language plpgsql
 security definer
@@ -168,26 +168,26 @@ create policy "Signed-in customers can read available wash services"
   on public.wash_services
   for select
   to authenticated
-  using (is_active or (select public.is_chill_zone_admin()));
+  using (is_active or (select public.is_wash_hub_admin()));
 
 create policy "Admins can add wash services"
   on public.wash_services
   for insert
   to authenticated
-  with check ((select public.is_chill_zone_admin()));
+  with check ((select public.is_wash_hub_admin()));
 
 create policy "Admins can update wash services"
   on public.wash_services
   for update
   to authenticated
-  using ((select public.is_chill_zone_admin()))
-  with check ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()))
+  with check ((select public.is_wash_hub_admin()));
 
 create policy "Admins can delete wash services"
   on public.wash_services
   for delete
   to authenticated
-  using ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()));
 
 create table public.bookings (
   id uuid primary key default gen_random_uuid(),
@@ -216,7 +216,7 @@ create index bookings_customer_created_idx
 create index bookings_preferred_date_idx
   on public.bookings (preferred_date, preferred_time);
 
-create or replace function public.set_chill_zone_booking_values()
+create or replace function public.set_wash_hub_booking_values()
 returns trigger
 language plpgsql
 security definer
@@ -229,11 +229,11 @@ begin
     raise exception 'A signed-in account is required to submit a booking.';
   end if;
 
-  if not public.is_chill_zone_admin() and new.customer_id is distinct from (select auth.uid()) then
+  if not public.is_wash_hub_admin() and new.customer_id is distinct from (select auth.uid()) then
     raise exception 'Customers can only submit bookings for their own account.';
   end if;
 
-  if new.customer_id is null and not public.is_chill_zone_admin() then
+  if new.customer_id is null and not public.is_wash_hub_admin() then
     new.customer_id := (select auth.uid());
   end if;
 
@@ -259,10 +259,10 @@ begin
     new.total_amount := new.wash_price + new.refreshment_price;
     new.currency := selected_service.currency;
 
-    if not public.is_chill_zone_admin() then
+    if not public.is_wash_hub_admin() then
       new.status := 'received';
     end if;
-  elsif not public.is_chill_zone_admin() then
+  elsif not public.is_wash_hub_admin() then
     raise exception 'Customers cannot edit a submitted booking.';
   end if;
 
@@ -270,11 +270,11 @@ begin
 end;
 $$;
 
-revoke all on function public.set_chill_zone_booking_values() from public, anon, authenticated;
+revoke all on function public.set_wash_hub_booking_values() from public, anon, authenticated;
 
-create trigger set_chill_zone_booking_values_before_write
+create trigger set_wash_hub_booking_values_before_write
   before insert or update on public.bookings
-  for each row execute function public.set_chill_zone_booking_values();
+  for each row execute function public.set_wash_hub_booking_values();
 
 alter table public.bookings enable row level security;
 revoke all on table public.bookings from anon, authenticated;
@@ -299,7 +299,7 @@ create policy "Admins can read all bookings"
   on public.bookings
   for select
   to authenticated
-  using ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()));
 
 create policy "Customers can submit their own bookings"
   on public.bookings
@@ -307,27 +307,27 @@ create policy "Customers can submit their own bookings"
   to authenticated
   with check (
     customer_id = (select auth.uid())
-    and not (select public.is_chill_zone_admin())
+    and not (select public.is_wash_hub_admin())
   );
 
 create policy "Admins can submit bookings"
   on public.bookings
   for insert
   to authenticated
-  with check ((select public.is_chill_zone_admin()));
+  with check ((select public.is_wash_hub_admin()));
 
 create policy "Admins can update booking status"
   on public.bookings
   for update
   to authenticated
-  using ((select public.is_chill_zone_admin()))
-  with check ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()))
+  with check ((select public.is_wash_hub_admin()));
 
 create policy "Admins can delete bookings"
   on public.bookings
   for delete
   to authenticated
-  using ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()));
 
 alter table public.landing_foods enable row level security;
 alter table public.landing_events enable row level security;
@@ -341,22 +341,22 @@ create policy "Admins manage landing foods"
   on public.landing_foods
   for all
   to authenticated
-  using ((select public.is_chill_zone_admin()))
-  with check ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()))
+  with check ((select public.is_wash_hub_admin()));
 
 create policy "Admins manage landing events"
   on public.landing_events
   for all
   to authenticated
-  using ((select public.is_chill_zone_admin()))
-  with check ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()))
+  with check ((select public.is_wash_hub_admin()));
 
 create policy "Admins manage landing media records"
   on public.landing_media
   for all
   to authenticated
-  using ((select public.is_chill_zone_admin()))
-  with check ((select public.is_chill_zone_admin()));
+  using ((select public.is_wash_hub_admin()))
+  with check ((select public.is_wash_hub_admin()));
 
 create policy "Admins upload landing media"
   on storage.objects
@@ -364,7 +364,7 @@ create policy "Admins upload landing media"
   to authenticated
   with check (
     bucket_id = 'chill-zone-landing-media'
-    and (select public.is_chill_zone_admin())
+    and (select public.is_wash_hub_admin())
   );
 
 create policy "Admins update landing media files"
@@ -373,11 +373,11 @@ create policy "Admins update landing media files"
   to authenticated
   using (
     bucket_id = 'chill-zone-landing-media'
-    and (select public.is_chill_zone_admin())
+    and (select public.is_wash_hub_admin())
   )
   with check (
     bucket_id = 'chill-zone-landing-media'
-    and (select public.is_chill_zone_admin())
+    and (select public.is_wash_hub_admin())
   );
 
 create policy "Admins delete landing media files"
@@ -386,7 +386,7 @@ create policy "Admins delete landing media files"
   to authenticated
   using (
     bucket_id = 'chill-zone-landing-media'
-    and (select public.is_chill_zone_admin())
+    and (select public.is_wash_hub_admin())
   );
 
 commit;

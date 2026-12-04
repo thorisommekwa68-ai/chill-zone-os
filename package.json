@@ -1,5 +1,5 @@
 {
-  "name": "chill-zone-car-wash",
+  "name": "wash-hub-car-wash",
   "private": true,
   "version": "1.0.0",
   "workspaces": [
@@ -8,17 +8,17 @@
     "apps/landing"
   ],
   "scripts": {
-    "dev:customer": "npm run dev --workspace @chill-zone/customer",
-    "dev:admin": "npm run dev --workspace @chill-zone/admin",
-    "dev:landing": "npm run dev --workspace @chill-zone/landing",
+    "dev:customer": "npm run dev --workspace @wash-hub/customer",
+    "dev:admin": "npm run dev --workspace @wash-hub/admin",
+    "dev:landing": "npm run dev --workspace @wash-hub/landing",
     "dev:all": "concurrently --kill-others --names customer,admin \"npm run dev:customer\" \"npm run dev:admin\"",
-    "build:customer": "npm run build --workspace @chill-zone/customer",
-    "build:admin": "npm run build --workspace @chill-zone/admin",
-    "build:landing": "npm run build --workspace @chill-zone/landing",
+    "build:customer": "npm run build --workspace @wash-hub/customer",
+    "build:admin": "npm run build --workspace @wash-hub/admin",
+    "build:landing": "npm run build --workspace @wash-hub/landing",
     "build": "npm run build:customer && npm run build:admin",
-    "preview:customer": "npm run preview --workspace @chill-zone/customer",
-    "preview:admin": "npm run preview --workspace @chill-zone/admin",
-    "preview:landing": "npm run preview --workspace @chill-zone/landing"
+    "preview:customer": "npm run preview --workspace @wash-hub/customer",
+    "preview:admin": "npm run preview --workspace @wash-hub/admin",
+    "preview:landing": "npm run preview --workspace @wash-hub/landing"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

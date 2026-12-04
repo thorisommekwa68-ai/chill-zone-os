@@ -54,10 +54,10 @@ function clearStatus(element) {
 }
 
 function createImage(path, alt, className = '') {
-  if (!path) return makeElement('div', `content-image-placeholder ${className}`, 'CHILL ZONE');
+  if (!path) return makeElement('div', `content-image-placeholder ${className}`, 'WASH HUB');
 
   const imageUrl = getPublicImageUrl(path);
-  if (!imageUrl) return makeElement('div', `content-image-placeholder ${className}`, 'CHILL ZONE');
+  if (!imageUrl) return makeElement('div', `content-image-placeholder ${className}`, 'WASH HUB');
 
   const image = makeElement('img', className);
   image.src = imageUrl;
@@ -66,7 +66,7 @@ function createImage(path, alt, className = '') {
   image.decoding = 'async';
   image.addEventListener(
     'error',
-    () => image.replaceWith(makeElement('div', `content-image-placeholder ${className}`, 'CHILL ZONE')),
+    () => image.replaceWith(makeElement('div', `content-image-placeholder ${className}`, 'WASH HUB')),
     { once: true },
   );
   return image;
@@ -363,7 +363,7 @@ function renderEvents() {
   eventsGrid.replaceChildren(...visibleEvents.map(createEventCard));
 
   if (events.length === 0) {
-    setStatus(eventsStatus, 'No events are posted right now. Check back for the next Chill Zone gathering.');
+    setStatus(eventsStatus, 'No events are posted right now. Check back for the next Wash Hub gathering.');
   } else if (visibleEvents.length === 0 && selectedEventFilter === 'upcoming') {
     setStatus(eventsStatus, 'No upcoming events are posted. Take a look at past events or check back soon.');
   } else if (visibleEvents.length === 0) {

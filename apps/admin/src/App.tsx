@@ -520,7 +520,7 @@ function App() {
           <span className="auth-brand-mark"><Waves size={20} /></span>
           <p className="auth-eyebrow">TEAM ACCESS</p>
           <h1>Checking your access…</h1>
-          <p className="auth-intro">Verifying your Chill Zone operations account.</p>
+          <p className="auth-intro">Verifying your Wash Hub operations account.</p>
         </section>
       </main>
     );
@@ -538,7 +538,7 @@ function App() {
             <Waves size={22} />
           </div>
           <div>
-            <b>CHILL ZONE</b>
+            <b>WASH HUB</b>
             <span>CAR WASH · OPERATIONS</span>
           </div>
           <button className="close-menu" onClick={() => setMobileMenu(false)}>
@@ -597,7 +597,7 @@ function App() {
             <Menu />
           </button>
           <div className="crumb">
-            Chill Zone <span>/</span> <b>{page}</b>
+            Wash Hub <span>/</span> <b>{page}</b>
           </div>
           <div className="top-actions">
             <span className="today">
@@ -1152,7 +1152,7 @@ function App() {
             </>
           )}
           <footer>
-            CHILL ZONE OPERATIONS <span>·</span> Admin workspace prototype{' '}
+            WASH HUB OPERATIONS <span>·</span> Admin workspace prototype{' '}
             <span>·</span> All figures are demo data
           </footer>
         </div>

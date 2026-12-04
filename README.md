@@ -1,4 +1,4 @@
-# Chill Zone Car Wash
+# Wash Hub Car Wash
 
 Two independent React demos live in this npm-workspace monorepo:
 

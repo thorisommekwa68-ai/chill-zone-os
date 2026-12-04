@@ -1,6 +1,6 @@
 begin;
 
-create or replace function public.chill_zone_create_profile_for_auth_user()
+create or replace function public.wash_hub_create_profile_for_auth_user()
 returns trigger
 language plpgsql
 security definer
@@ -42,9 +42,9 @@ update public.profiles p
     and u.email_confirmed_at is null
     and p.role = 'super_admin';
 
-drop trigger if exists chill_zone_sync_core_admin_verification on auth.users;
-create trigger chill_zone_sync_core_admin_verification
+drop trigger if exists wash_hub_sync_core_admin_verification on auth.users;
+create trigger wash_hub_sync_core_admin_verification
   after update of email, email_confirmed_at on auth.users
-  for each row execute function public.chill_zone_create_profile_for_auth_user();
+  for each row execute function public.wash_hub_create_profile_for_auth_user();
 
 commit;

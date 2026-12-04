@@ -57,9 +57,9 @@ export default function AuthPage({ recoveryMode, accessMessage, onAuthenticated 
   return (
     <main className="auth-page admin-auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
-        <a className="auth-brand" href="/" aria-label="Chill Zone operations">
+        <a className="auth-brand" href="/" aria-label="Wash Hub operations">
           <span className="auth-brand-mark"><Waves size={20} /></span>
-          <span><strong>CHILL ZONE</strong><small>CAR WASH · OPERATIONS</small></span>
+          <span><strong>WASH HUB</strong><small>CAR WASH · OPERATIONS</small></span>
         </a>
 
         <p className="auth-eyebrow">TEAM ACCESS</p>
@@ -85,7 +85,7 @@ export default function AuthPage({ recoveryMode, accessMessage, onAuthenticated 
           {!recoveryMode && (
             <label>
               Administrator email
-              <span className="auth-input-wrap"><Mail size={17} /><input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="name@chillzone.co.za" /></span>
+              <span className="auth-input-wrap"><Mail size={17} /><input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="name@washhub.co.za" /></span>
             </label>
           )}
           {!recoveryMode && !forgotPassword && (

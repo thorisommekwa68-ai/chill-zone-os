@@ -1,4 +1,4 @@
-# Chill Zone landing page
+# Wash Hub landing page
 
 The landing page is a Vite app that can be built independently from the customer and admin demos.
 

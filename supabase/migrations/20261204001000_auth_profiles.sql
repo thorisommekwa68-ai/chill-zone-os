@@ -28,7 +28,7 @@ create policy "Users can update their own name"
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
-create or replace function public.chill_zone_create_profile_for_auth_user()
+create or replace function public.wash_hub_create_profile_for_auth_user()
 returns trigger
 language plpgsql
 security definer
@@ -44,11 +44,11 @@ begin
 end;
 $$;
 
-revoke all on function public.chill_zone_create_profile_for_auth_user() from public, anon, authenticated;
+revoke all on function public.wash_hub_create_profile_for_auth_user() from public, anon, authenticated;
 
-drop trigger if exists chill_zone_create_profile_on_signup on auth.users;
-create trigger chill_zone_create_profile_on_signup
+drop trigger if exists wash_hub_create_profile_on_signup on auth.users;
+create trigger wash_hub_create_profile_on_signup
   after insert on auth.users
-  for each row execute function public.chill_zone_create_profile_for_auth_user();
+  for each row execute function public.wash_hub_create_profile_for_auth_user();
 
 commit;

@@ -39,13 +39,13 @@ docs/
   DEPLOYMENT-BRANCHES.md
   MCP-SETUP.md
 .codex/config.toml
-.agents/skills/chill-zone-demo-operations/SKILL.md
+.agents/skills/wash-hub-demo-operations/SKILL.md
 AGENTS.md
 package.json
 package-lock.json
 ```
 
-The customer entry document is `apps/customer/index.html` (title “Chill Zone | My Wash”). The admin entry document is `apps/admin/index.html` (title “Chill Zone | Admin Operations”). Each loads its own `src/main.tsx`, which mounts its React `App` component and stylesheet.
+The customer entry document is `apps/customer/index.html` (title “Wash Hub | My Wash”). The admin entry document is `apps/admin/index.html` (title “Wash Hub | Admin Operations”). Each loads its own `src/main.tsx`, which mounts its React `App` component and stylesheet.
 
 ## Framework and dependencies
 
