@@ -1673,7 +1673,7 @@ h2 em {
 .policy-notice-dialog {
   position: fixed;
   inset: auto 20px 20px auto;
-  width: min(420px, 30vw);
+  width: min(420px, max(320px, 30vw));
   max-width: 420px;
   max-height: min(68vh, 720px);
   margin: 0;

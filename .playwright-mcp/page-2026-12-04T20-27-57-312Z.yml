@@ -1,0 +1,201 @@
+- generic [ref=f2e1]:
+  - link "Skip to content" [ref=f2e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=f2e3]:
+    - generic [ref=f2e4]:
+      - link "Chill Zone home" [ref=f2e5] [cursor=pointer]:
+        - /url: "#home"
+        - text: CHILL ZONE
+      - generic [ref=f2e6]:
+        - link "BOOK YOUR WASH" [ref=f2e7] [cursor=pointer]:
+          - /url: https://chill-zone-os-5iq.pages.dev/
+          - text: BOOK YOUR WASH
+          - generic [aria-hidden] [ref=f2e8]: ↗
+        - button "Open menu" [ref=f2e9] [cursor=pointer]
+  - main [ref=f2e12]:
+    - region "YOUR CAR DESERVES A LITTLE CHILL." [ref=f2e13]:
+      - generic [ref=f2e15]:
+        - generic [ref=f2e16]:
+          - paragraph [ref=f2e17]: WELCOME TO CHILL ZONE
+          - heading "YOUR CAR DESERVES A LITTLE CHILL." [level=1] [ref=f2e18]:
+            - generic [ref=f2e19]: YOUR CAR
+            - generic [ref=f2e20]: DESERVES A LITTLE
+            - generic [ref=f2e21]: CHILL.
+          - paragraph [ref=f2e22]: From a quick refresh to the ultimate clean, give your ride the attention it deserves. Pull in, relax and enjoy the Chill Zone experience.
+          - generic [ref=f2e23]:
+            - link "BOOK YOUR WASH" [ref=f2e24] [cursor=pointer]:
+              - /url: https://chill-zone-os-5iq.pages.dev/
+              - text: BOOK YOUR WASH
+              - generic [aria-hidden] [ref=f2e25]: ↗
+            - link "EXPLORE OUR SERVICES" [ref=f2e26] [cursor=pointer]:
+              - /url: "#services"
+        - paragraph [ref=f2e27]: GOOD VIBES. FRESH RIDES.
+    - region "MORE THAN JUST A CAR WASH." [ref=f2e28]:
+      - generic [ref=f2e29]:
+        - generic [ref=f2e30]:
+          - paragraph [ref=f2e31]: THE WAY WE SEE IT
+          - heading "MORE THAN JUST A CAR WASH." [level=2] [ref=f2e32]
+          - paragraph [ref=f2e33]: Chill Zone brings together great car care and an enjoyable customer experience. Whether you're stopping by for a quick clean or spending a little time with us, there's more to enjoy than a spotless finish.
+          - link "GET TO KNOW THE EXPERIENCE" [ref=f2e34] [cursor=pointer]:
+            - /url: "#experience"
+            - text: GET TO KNOW THE EXPERIENCE
+            - generic [aria-hidden] [ref=f2e35]: ↗
+        - img "A wash attendant cleaning a pickup at a car wash bay." [ref=f2e36]
+    - region "PICK YOUR CLEAN." [ref=f2e37]:
+      - generic [ref=f2e38]:
+        - generic [ref=f2e39]:
+          - paragraph [ref=f2e40]: 01 / WASH PACKAGES
+          - heading "PICK YOUR CLEAN." [level=2] [ref=f2e41]
+          - paragraph [ref=f2e42]: Whatever your ride needs, we've got a clean for it.
+        - generic [ref=f2e43]:
+          - article [ref=f2e44]:
+            - img "A car receiving a high-pressure exterior rinse." [ref=f2e45]
+            - generic [ref=f2e46]:
+              - generic [ref=f2e47]:
+                - heading "Express Exterior" [level=3] [ref=f2e48]
+                - generic [ref=f2e49]: R60
+              - paragraph [ref=f2e50]: A quick exterior refresh.
+          - article [ref=f2e51]:
+            - img "A car covered in foam during a standard wash." [ref=f2e52]
+            - generic [ref=f2e53]:
+              - generic [ref=f2e54]:
+                - heading "Standard Wash" [level=3] [ref=f2e55]
+                - generic [ref=f2e56]: R90
+              - paragraph [ref=f2e57]: An everyday clean to keep your ride looking fresh.
+          - article [ref=f2e58]:
+            - img "A full-size vehicle receiving a detailed wash." [ref=f2e59]
+            - generic [ref=f2e60]:
+              - generic [ref=f2e61]:
+                - heading "Full Valet" [level=3] [ref=f2e62]
+                - generic [ref=f2e63]: R180
+              - paragraph [ref=f2e64]: A more complete clean inside and out.
+          - article [ref=f2e65]:
+            - img "Close-up of a car being cleaned and polished." [ref=f2e66]
+            - generic [ref=f2e67]:
+              - generic [ref=f2e68]:
+                - heading "Premium Detail" [level=3] [ref=f2e69]
+                - generic [ref=f2e70]: R280
+              - paragraph [ref=f2e71]: A premium detailing experience.
+        - generic [ref=f2e72]:
+          - link "VIEW SERVICES & BOOK" [ref=f2e73] [cursor=pointer]:
+            - /url: https://chill-zone-os-5iq.pages.dev/
+            - text: VIEW SERVICES & BOOK
+            - generic [aria-hidden] [ref=f2e74]: ↗
+          - paragraph [ref=f2e75]: Supplied demonstration catalogue. Confirm current availability and prices in the booking app.
+    - region "WHILE WE WORK, YOU CHILL." [ref=f2e76]:
+      - generic [ref=f2e77]:
+        - generic [ref=f2e78]:
+          - paragraph [ref=f2e79]: 02 / THE EXPERIENCE
+          - heading "WHILE WE WORK, YOU CHILL." [level=2] [ref=f2e80]
+          - paragraph [ref=f2e81]: A fresh ride is only part of the experience. Discover the atmosphere, the people and the little extras that make a visit to Chill Zone worthwhile.
+        - generic [ref=f2e82]:
+          - img "A vehicle moving through an automatic car wash tunnel." [ref=f2e83]
+          - generic [ref=f2e84]:
+            - generic [ref=f2e85]: CLEAN CARS.
+            - generic [ref=f2e86]: GOOD VIBES.
+    - region "GOOD FOOD. GOOD COMPANY. GOOD VIBES." [ref=f2e87]:
+      - generic [ref=f2e88]:
+        - generic [ref=f2e89]:
+          - paragraph [ref=f2e90]: 03 / STAY A LITTLE LONGER
+          - heading "GOOD FOOD. GOOD COMPANY. GOOD VIBES." [level=2] [ref=f2e91]
+          - paragraph [ref=f2e92]: Take a moment to enjoy the food and refreshments available while your vehicle gets the care it deserves.
+        - status [ref=f2e93]: Checking the menu…
+        - generic [ref=f2e94]:
+          - link "BOOK YOUR WASH" [ref=f2e95] [cursor=pointer]:
+            - /url: https://chill-zone-os-5iq.pages.dev/
+            - text: BOOK YOUR WASH
+            - generic [aria-hidden] [ref=f2e96]: ↗
+          - paragraph [ref=f2e97]: Menu items, prices and availability are kept up to date by the Chill Zone team.
+    - region "GOOD TIMES, ON THE CALENDAR." [ref=f2e98]:
+      - generic [ref=f2e99]:
+        - generic [ref=f2e100]:
+          - paragraph [ref=f2e101]: 04 / EVENTS & COMMUNITY
+          - heading "GOOD TIMES, ON THE CALENDAR." [level=2] [ref=f2e102]
+          - paragraph [ref=f2e103]: Find the latest gatherings and community moments hosted at Chill Zone.
+        - status [ref=f2e104]: Checking upcoming events…
+    - region "DON'T JUST TAKE OUR WORD FOR IT." [ref=f2e105]:
+      - generic [ref=f2e106]:
+        - generic [ref=f2e107]:
+          - paragraph [ref=f2e108]: 05 / CUSTOMER VOICES
+          - heading "DON'T JUST TAKE OUR WORD FOR IT." [level=2] [ref=f2e109]
+          - paragraph [ref=f2e110]: We’re making space for verified words from the Chill Zone community.
+        - paragraph [ref=f2e111]: Verified reviews will appear here once they are ready to share.
+    - region "YOUR NEXT CLEAN IS JUST A TAP AWAY." [ref=f2e112]:
+      - generic [ref=f2e113]:
+        - generic [ref=f2e114]:
+          - paragraph [ref=f2e115]: READY WHEN YOU ARE
+          - heading "YOUR NEXT CLEAN IS JUST A TAP AWAY." [level=2] [ref=f2e116]
+          - paragraph [ref=f2e117]: Choose your wash, book your spot and get ready for a fresher ride.
+        - link "BOOK YOUR WASH NOW" [ref=f2e118] [cursor=pointer]:
+          - /url: https://chill-zone-os-5iq.pages.dev/
+          - text: BOOK YOUR WASH NOW
+          - generic [aria-hidden] [ref=f2e119]: ↗
+    - region "COME THROUGH." [ref=f2e120]:
+      - generic [ref=f2e121]:
+        - generic [ref=f2e122]:
+          - paragraph [ref=f2e123]: 06 / FIND US
+          - heading "COME THROUGH." [level=2] [ref=f2e124]
+          - paragraph [ref=f2e125]: Ready for a fresh ride? Choose your wash and book a visit with the Chill Zone team.
+          - link "BOOK YOUR WASH" [ref=f2e126] [cursor=pointer]:
+            - /url: https://chill-zone-os-5iq.pages.dev/
+            - text: BOOK YOUR WASH
+            - generic [aria-hidden] [ref=f2e127]: ↗
+        - generic [ref=f2e128]:
+          - generic [ref=f2e129]:
+            - term [ref=f2e130]: Wash packages
+            - definition [ref=f2e131]: Compare services and prices in the booking experience.
+          - generic [ref=f2e132]:
+            - term [ref=f2e133]: Food & events
+            - definition [ref=f2e134]: Published menu items and event details appear above as they are announced.
+          - generic [ref=f2e135]:
+            - term [ref=f2e136]: Keep it fresh
+            - definition [ref=f2e137]: Visit us for car care, good company and a little time to chill.
+  - contentinfo [ref=f2e138]:
+    - generic [ref=f2e139]:
+      - generic [ref=f2e140]:
+        - link "CHILL ZONE" [ref=f2e141] [cursor=pointer]:
+          - /url: "#home"
+        - paragraph [ref=f2e142]: Clean cars. Good vibes. Better experiences.
+        - paragraph [ref=f2e143]: Come in for a clean. Stay for the chill.
+      - navigation "Footer navigation" [ref=f2e144]:
+        - link "Home" [ref=f2e145] [cursor=pointer]:
+          - /url: "#home"
+        - link "Our Services" [ref=f2e146] [cursor=pointer]:
+          - /url: "#services"
+        - link "Experience" [ref=f2e147] [cursor=pointer]:
+          - /url: "#experience"
+        - link "Food & Refreshments" [ref=f2e148] [cursor=pointer]:
+          - /url: "#food"
+        - link "Events" [ref=f2e149] [cursor=pointer]:
+          - /url: "#events"
+        - link "Reviews" [ref=f2e150] [cursor=pointer]:
+          - /url: "#reviews"
+        - link "Contact" [ref=f2e151] [cursor=pointer]:
+          - /url: "#contact"
+        - link "Privacy Policy" [ref=f2e152] [cursor=pointer]:
+          - /url: ./privacy-policy.html
+        - link "Cookie Policy" [ref=f2e153] [cursor=pointer]:
+          - /url: ./cookie-policy.html
+      - link "BOOK YOUR WASH" [ref=f2e154] [cursor=pointer]:
+        - /url: https://chill-zone-os-5iq.pages.dev/
+        - text: BOOK YOUR WASH
+        - generic [aria-hidden] [ref=f2e155]: ↗
+    - generic [ref=f2e156]: © 2026 Chill Zone Car Wash. All rights reserved.
+  - dialog "Cookie & privacy notice" [ref=f2e157]:
+    - generic [ref=f2e159]:
+      - paragraph [ref=f2e160]: YOUR PRIVACY MATTERS
+      - heading "Cookie & privacy notice" [level=2] [ref=f2e161]
+      - paragraph [ref=f2e162]:
+        - text: Essential storage keeps booking accounts working. We do not currently run analytics or advertising cookies. Choose whether to allow these optional categories, and read our
+        - link "Cookie Policy" [active] [ref=f2e163] [cursor=pointer]:
+          - /url: ./cookie-policy.html
+        - text: and
+        - link "Privacy Policy" [ref=f2e164] [cursor=pointer]:
+          - /url: ./privacy-policy.html
+        - text: .
+      - generic [ref=f2e165]:
+        - button "Accept all" [ref=f2e166]
+        - button "Edit cookie settings" [ref=f2e167]
+        - button "Essential only" [ref=f2e168]
+      - paragraph [ref=f2e169]: This notice appears each time you open the site. Your saved settings do not hide it.
+  - button "Cookie settings" [ref=f2e170]
